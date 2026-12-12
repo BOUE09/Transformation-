@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRANSFORMATION</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fond:#ECE8DF;      /* papier gris-beige */
+    --carte:#F7F4EE;     /* feuille */
+    --encre:#22201C;     /* texte */
+    --doux:#6E685C;      /* texte secondaire */
+    --orange:#FF5A1F;    /* contour des boîtes, action */
+    --sauge:#7D8B6F;     /* jour complet */
+    --ocre:#C9A24A;      /* jour partiel */
+    --trait:#D6CFC0;     /* séparateurs */
+    --danger:#A8321C;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --fond:#1A1914; --carte:#24221C; --encre:#EDE8DC; --doux:#A39C8C;
+      --sauge:#9AAA86; --ocre:#D7B762; --trait:#3A372E; --danger:#E0785F;
+    }
+  }
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  [hidden]{display:none!important}
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--fond);color:var(--encre);
+    font-family:'Newsreader',Georgia,'Times New Roman',serif;
+    font-size:1.0625rem;line-height:1.6;min-height:100vh;
+  }
+  .page{max-width:44rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+  .entete{animation:apparition .6s ease-out both}
+  @keyframes apparition{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1{
+    margin:0;font-size:1.9rem;font-weight:500;letter-spacing:.32em;
+    color:var(--encre);
+  }
+  .statut{margin:.6rem 0 0;color:var(--doux);font-size:.98rem}
+  .statut .date{color:var(--encre);font-weight:500}
+
+  /* Onglets : soulignés, pas en pastilles */
+  nav.onglets{
+    display:flex;gap:1.5rem;overflow-x:auto;margin:2rem 0 1.5rem;
+    border-bottom:1px solid var(--trait);scrollbar-width:none;
+  }
+  nav.onglets::-webkit-scrollbar{display:none}
+  .onglet{
+    appearance:none;background:none;border:0;padding:.6rem 0 .7rem;
+    font:inherit;font-size:1rem;color:var(--doux);cursor:pointer;white-space:nowrap;
+    border-bottom:2px solid transparent;margin-bottom:-1px;
+  }
+  .onglet[aria-selected="true"]{color:var(--encre);border-bottom-color:var(--orange);font-weight:500}
+  .onglet:hover{color:var(--encre)}
+
+  :focus-visible{outline:2px solid var(--encre);outline-offset:3px}
+
+  /* Boîtes : contour orange vif */
+  .boite{
+    background:var(--carte);border:2px solid var(--orange);border-radius:4px;
+    padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.6rem;
+  }
+  .boite + .boite{margin-top:1rem}
+  .boites{display:grid;gap:1rem;grid-template-columns:1fr}
+  @media (min-width:640px){.boites{grid-template-columns:1fr 1fr}.boites .pleine{grid-column:1/-1}}
+  .titre-boite{font-size:1.25rem;font-weight:500;margin:0;color:var(--encre)}
+  .champ-label{font-size:.92rem;font-weight:600;color:var(--doux);margin:0}
+  textarea,input[type="number"],input[type="text"],input[type="search"]{
+    font:inherit;color:var(--encre);background:var(--fond);
+    border:1px solid var(--trait);border-radius:3px;padding:.6rem .7rem;width:100%;
+  }
+  textarea{min-height:6rem;resize:vertical;line-height:1.55}
+  input[type="number"]{max-width:10rem}
+  input[type="search"]{max-width:24rem}
+  .recherche{margin:0 0 1rem}
+
+  .notice{
+    border-left:3px solid var(--orange);padding:.6rem .9rem;margin:0 0 1.2rem;
+    color:var(--encre);background:var(--carte);font-size:.97rem;
+  }
+  .aide{color:var(--doux);font-size:.92rem;margin:0}
+  .rangee{display:flex;flex-wrap:wrap;gap:.6rem 1.1rem;align-items:center;justify-content:space-between}
+
+  /* Boutons */
+  .bouton{
+    appearance:none;border:0;background:var(--orange);color:var(--encre);
+    padding:.6rem 1.2rem;border-radius:3px;font:inherit;font-weight:600;cursor:pointer;
+  }
+  .bouton:hover{filter:brightness(.96)}
+  .bouton-texte{
+    appearance:none;background:none;border:0;padding:.3rem 0;font:inherit;
+    color:var(--encre);text-decoration:underline;text-underline-offset:3px;
+    text-decoration-color:var(--orange);cursor:pointer;
+  }
+  .bouton-texte.danger{color:var(--danger)}
+  .bouton.danger{background:var(--danger);color:#fff}
+  .bouton-texte.marque{color:var(--encre);font-weight:600}
+
+  /* Listes : titres seuls, puis contenu isolé */
+  .liste{display:flex;flex-direction:column;gap:0}
+  .element{padding:.85rem 0;border-top:1px solid var(--trait);display:flex;flex-direction:column;gap:.35rem}
+  .element:first-child{border-top:0;padding-top:.2rem}
+  .titre-verset{
+    appearance:none;background:none;border:0;padding:0;margin:0;text-align:left;
+    font:inherit;font-size:1.12rem;color:var(--encre);cursor:pointer;
+    white-space:pre-wrap;overflow-wrap:anywhere;
+  }
+  .titre-verset:hover{text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:4px}
+  .date{color:var(--doux);font-size:.88rem}
+  .contenu-verset{font-size:1.25rem;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere;margin:.2rem 0}
+  .paragraphe{margin:0;white-space:pre-wrap}
+  .paragraphe strong{font-weight:600;color:var(--doux);font-size:.92rem;display:block}
+  .retour{appearance:none;background:none;border:0;padding:0;font:inherit;color:var(--doux);cursor:pointer;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
+  .vide{color:var(--doux);font-style:italic;margin:0}
+  .duo{display:inline-flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+
+  .action-ligne{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-top:.4rem}
+  .msg{color:var(--doux);font-size:.92rem;margin:0}
+
+  .meta-form{display:grid;gap:.9rem;grid-template-columns:1fr}
+  @media (min-width:640px){.meta-form{grid-template-columns:1fr 1fr}.meta-form .pleine{grid-column:1/-1}}
+  .champ{display:flex;flex-direction:column;gap:.35rem}
+
+  /* KPI */
+  .chiffres{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem 1.2rem}
+  @media (min-width:640px){.chiffres{grid-template-columns:repeat(3,1fr)}}
+  .chiffre{font-size:2.1rem;font-weight:500;line-height:1.1;color:var(--encre)}
+  .chiffre-lib{color:var(--doux);font-size:.9rem;margin-top:.2rem}
+  .grille{display:grid;grid-template-columns:repeat(10,1fr);gap:.35rem}
+  .case{aspect-ratio:1;border-radius:2px;background:var(--trait)}
+  .case.complet{background:var(--sauge)}
+  .case.partiel{background:var(--ocre)}
+  .legende{display:flex;gap:1.2rem;flex-wrap:wrap;color:var(--doux);font-size:.88rem}
+  .legende span::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.4rem;background:var(--c)}
+  .reussites{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
+  .reussites li{color:var(--doux)}
+  .reussites li.ok{color:var(--encre)}
+  .reussites li.ok::before{content:"✓  ";color:var(--sauge);font-weight:600}
+
+  .etat{text-align:center;color:var(--doux);font-size:.9rem;min-height:1.4em;margin-top:1.5rem}
+
+  /* Mise au point : un élément ouvert masque les autres boîtes de l'onglet */
+  .focus .boite:not(.ouverte){display:none}
+  .focus .recherche{display:none}
+  .focus .boites{grid-template-columns:1fr}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="entete">
+    <h1>TRANSFORMATION</h1>
+    <p class="statut" id="statut"></p>
+  </header>
+
+  <nav class="onglets" role="tablist" aria-label="Sections">
+    <button class="onglet" role="tab" aria-selected="false" data-cible="kpi" tabindex="-1">KPI</button>
+    <button class="onglet" role="tab" aria-selected="false" data-cible="lecture" tabindex="-1">Lecture</button>
+    <button class="onglet" role="tab" aria-selected="false" data-cible="marques" tabindex="-1">Versets marqués</button>
+    <button class="onglet" role="tab" aria-selected="true" data-cible="meditation">Méditation</button>
+    <button class="onglet" role="tab" aria-selected="false" data-cible="enseignement" tabindex="-1">Enseignement écouté</button>
+    <button class="onglet" role="tab" aria-selected="false" data-cible="historique" tabindex="-1">Historique</button>
+  </nav>
+
+  <!-- KPI -->
+  <section id="vue-kpi" hidden>
+    <div class="boites">
+      <div class="boite pleine">
+        <h2 class="titre-boite">Vue d’ensemble</h2>
+        <div class="chiffres">
+          <div><div class="chiffre" id="k-jours">0</div><div class="chiffre-lib">Jours tenus</div></div>
+          <div><div class="chiffre" id="k-serie">0</div><div class="chiffre-lib">Série en cours</div></div>
+          <div><div class="chiffre" id="k-best">0</div><div class="chiffre-lib">Meilleure série</div></div>
+          <div><div class="chiffre" id="k-chap">0</div><div class="chiffre-lib">Chapitres lus</div></div>
+          <div><div class="chiffre" id="k-medtot">0</div><div class="chiffre-lib">Méditations validées</div></div>
+          <div><div class="chiffre" id="k-taux">0 %</div><div class="chiffre-lib">Jours complets sur 30 jours</div></div>
+        </div>
+      </div>
+
+      <div class="boite pleine">
+        <h2 class="titre-boite">Les 30 derniers jours</h2>
+        <div class="grille" id="grille"></div>
+        <div class="legende">
+          <span style="--c:var(--sauge)">Jour complet</span>
+          <span style="--c:var(--ocre)">Partiel</span>
+          <span style="--c:var(--trait)">Vide</span>
+        </div>
+      </div>
+
+      <div class="boite pleine">
+        <h2 class="titre-boite">Réalisations</h2>
+        <ul class="reussites" id="reussites"></ul>
+      </div>
+
+      <div class="boite pleine">
+        <h2 class="titre-boite">Sauvegarde</h2>
+        <p class="aide">Tes données sont dans ce navigateur, sur cet appareil. Exporte une sauvegarde de temps en temps.</p>
+        <div class="action-ligne">
+          <button type="button" class="bouton" id="exporter">Exporter mes données</button>
+          <button type="button" class="bouton-texte" id="importer-bouton">Importer une sauvegarde</button>
+          <input type="file" id="importer-fichier" accept=".json,application/json" hidden>
+        </div>
+        <div class="action-ligne">
+          <button type="button" class="bouton-texte" id="auto-bouton">Choisir le fichier de sauvegarde automatique</button>
+        </div>
+        <p class="msg" id="auto-etat" aria-live="polite"></p>
+        <p class="msg" id="sauvegarde-info"></p>
+        <p class="msg" id="sauvegarde-msg" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Méditation -->
+  <section id="vue-meditation">
+    <p class="notice" id="edition" hidden>Tu modifies une méditation validée aujourd’hui. Les changements sont enregistrés automatiquement jusqu’à minuit.</p>
+    <div class="boite">
+      <div class="meta-form">
+        <div class="champ">
+          <label class="champ-label" for="verset">Verset</label>
+          <textarea id="verset" data-type="meditation" data-field="verset" placeholder="Écris le verset médité…"></textarea>
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="observation">Observation</label>
+          <textarea id="observation" data-type="meditation" data-field="observation" placeholder="Que dit le texte ?"></textarea>
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="commentaire">Commentaire</label>
+          <textarea id="commentaire" data-type="meditation" data-field="commentaire" placeholder="Ton commentaire personnel…"></textarea>
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="rhema">Rhema</label>
+          <textarea id="rhema" data-type="meditation" data-field="rhema" placeholder="Ce que Dieu te dit personnellement…"></textarea>
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="action">Action</label>
+          <textarea id="action" data-type="meditation" data-field="action" placeholder="Quelle mise en pratique ?"></textarea>
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="priere">Ma prière</label>
+          <textarea id="priere" data-type="meditation" data-field="priere" placeholder="Ta prière…"></textarea>
+        </div>
+      </div>
+      <div class="action-ligne">
+        <button type="button" class="bouton" id="valider">Valider cette méditation</button>
+        <p class="msg" id="valider-msg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="boite">
+      <h2 class="titre-boite" id="liste-titre">Méditations validées aujourd’hui</h2>
+      <div class="liste" id="liste-jour"></div>
+    </div>
+  </section>
+
+  <!-- Lecture -->
+  <section id="vue-lecture" hidden>
+    <div class="boite">
+      <div class="meta-form">
+        <div class="champ">
+          <label class="champ-label" for="livre">Livre</label>
+          <input type="text" id="livre" data-type="lecture" data-field="livre" placeholder="Ex. Romains">
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="nbre-chapitre">Nbre de chapitre</label>
+          <input type="number" id="nbre-chapitre" data-type="lecture" data-field="nbreChapitre" min="0" step="1" placeholder="0">
+        </div>
+        <div class="champ pleine">
+          <label class="champ-label" for="resume">Résumé</label>
+          <textarea id="resume" data-type="lecture" data-field="resume" placeholder="Résume ce que tu as lu…" style="min-height:10rem"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Enseignement écouté -->
+  <section id="vue-enseignement" hidden>
+    <div class="boite">
+      <div class="meta-form">
+        <div class="champ">
+          <label class="champ-label" for="theme">Thème</label>
+          <input type="text" id="theme" data-type="enseignement" data-field="theme" placeholder="Ex. La foi">
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="predicateur">Prédicateur</label>
+          <input type="text" id="predicateur" data-type="enseignement" data-field="predicateur" placeholder="Nom du prédicateur">
+        </div>
+        <div class="champ pleine">
+          <label class="champ-label" for="resume-ens">Résumé</label>
+          <textarea id="resume-ens" data-type="enseignement" data-field="resume" placeholder="Résume ce que tu as écouté…" style="min-height:10rem"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Historique -->
+  <section id="vue-historique" hidden>
+    <div class="recherche">
+      <label class="champ-label" for="hist-recherche">Rechercher dans l’historique</label>
+      <input type="search" id="hist-recherche" placeholder="Un mot, un livre…">
+    </div>
+    <div class="boites" id="historique-liste"></div>
+  </section>
+
+  <!-- Versets marqués -->
+  <section id="vue-marques" hidden>
+    <div class="boite">
+      <h2 class="titre-boite">Écrire un verset marqué</h2>
+      <div class="champ">
+        <label class="champ-label" for="mq-verset">Verset</label>
+        <textarea id="mq-verset" placeholder="Le verset qui t’a marqué pendant ta lecture…"></textarea>
+      </div>
+      <div class="champ">
+        <label class="champ-label" for="mq-note">Ce qu’il m’a dit</label>
+        <textarea id="mq-note" placeholder="Pourquoi il t’a marqué…"></textarea>
+      </div>
+      <div class="action-ligne">
+        <button type="button" class="bouton" id="mq-ajouter">Ajouter</button>
+        <p class="msg" id="mq-msg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="recherche" style="margin-top:1.5rem">
+      <label class="champ-label" for="mq-recherche">Rechercher un verset</label>
+      <input type="search" id="mq-recherche" placeholder="Un mot du verset…">
+    </div>
+    <div class="boite">
+      <h2 class="titre-boite" id="mq-titre">Mes versets marqués (0)</h2>
+      <div class="liste" id="mq-liste"></div>
+    </div>
+  </section>
+
+  <p class="etat" id="status" aria-live="polite"></p>
+</div>
+
+<script>
+  (function () {
+    var KEY = 'transformation-journal';
+    var OLD = 'transformation-donnees';
+    var MQ_KEY = 'transformation-marquants';
+    var BK_KEY = 'transformation-derniere-sauvegarde';
+    var TAB_KEY = 'transformation-onglet';
+    var MEDS = ['verset', 'observation', 'commentaire', 'rhema', 'action', 'priere'];
+    var LECS = ['livre', 'nbreChapitre', 'resume'];
+    var MED_FIELDS = [['observation', 'Observation'], ['commentaire', 'Commentaire'], ['rhema', 'Rhema'], ['action', 'Action'], ['priere', 'Ma prière']];
+    var LEC_FIELDS = [['livre', 'Livre'], ['nbreChapitre', 'Nbre de chapitre'], ['resume', 'Résumé']];
+    var VUES = ['kpi', 'meditation', 'lecture', 'historique', 'marques', 'enseignement'];
+    var ENS_FIELDS = [['theme', 'Thème'], ['predicateur', 'Prédicateur'], ['resume', 'Résumé']];
+
+    var journal = {};        // journal[jour] = { meditations: [...], brouillon: {...}, lecture: {...} }
+    var marquants = [];      // versets écrits pendant la lecture
+    var currentDay = todayKey();
+    var vueActive = 'meditation';
+    var editId = null;       // méditation validée en cours de modification
+    var ouvert = {};         // élément ouvert par liste (clé -> id)
+    var histQuery = '';
+    var histType = null;     // catégorie ouverte dans l'historique : 'med', 'lec', 'ens' ou null (choix)
+    var mqQuery = '';
+    var timer = null;
+    var autoHandle = null;
+
+    function $(id) { return document.getElementById(id); }
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function todayKey() { return keyOf(new Date()); }
+    function parseKey(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+    function addDays(k, n) { var d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); }
+    function longDate(k) {
+      return parseKey(k).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    function make(tag, cls, text) {
+      var el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text != null) el.textContent = text;
+      return el;
+    }
+    function newId() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function txt(v) { return v == null ? '' : String(v); }
+    function firstLine(v) { return txt(v).split('\n')[0].trim(); }
+    function norm(s) { return txt(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+    function contient(texte, q) { return !q || norm(texte).indexOf(q) !== -1; }
+
+    // Données
+    function entry(k) {
+      if (!journal[k]) journal[k] = { meditations: [], brouillon: {}, lecture: {}, enseignement: {} };
+      return journal[k];
+    }
+    function filledMed(o) { return !!o && MEDS.some(function (f) { return txt(o[f]).trim() !== ''; }); }
+    function medsOf(k) { return (journal[k] && Array.isArray(journal[k].meditations)) ? journal[k].meditations : []; }
+    function validMeds(k) { return medsOf(k).filter(filledMed); }
+    function findMed(k, id) { return medsOf(k).filter(function (m) { return m.id === id; })[0] || null; }
+    function lecRaw(k, f) { var e = journal[k]; return (e && e.lecture) ? txt(e.lecture[f]) : ''; }
+    function lecCount(k) { return LECS.filter(function (f) { return lecRaw(k, f).trim() !== ''; }).length; }
+    function ensRaw(k, f) { var e = journal[k]; return (e && e.enseignement) ? txt(e.enseignement[f]) : ''; }
+    function ensCount(k) { return ENS_FIELDS.filter(function (f) { return ensRaw(k, f[0]).trim() !== ''; }).length; }
+    function ensOk(k) { return ensCount(k) > 0; }
+    function ensTitre(k) {
+      var t = ensRaw(k, 'theme').trim() || 'Enseignement';
+      var p = ensRaw(k, 'predicateur').trim();
+      return p ? t + ' · ' + p : t;
+    }
+    function medOk(k) { return validMeds(k).length > 0; }
+    function lecOk(k) { return lecCount(k) > 0; }
+    function fullOk(k) { return medOk(k) && lecOk(k); }
+    function allDays() {
+      return Object.keys(journal).filter(function (k) { return medOk(k) || lecOk(k); }).sort();
+    }
+    function lecTitre(k) {
+      var livre = lecRaw(k, 'livre').trim() || 'Lecture';
+      var n = parseInt(lecRaw(k, 'nbreChapitre'), 10);
+      return (!isNaN(n) && n > 0) ? livre + ' · ' + n + ' chapitre' + (n > 1 ? 's' : '') : livre;
+    }
+    function etiquetteJour(k) {
+      return longDate(k) + (k === todayKey() ? ' · aujourd’hui' : ' · verrouillé');
+    }
+
+    // Sauvegarde locale
+    function save() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(journal));
+        $('status').textContent = 'Enregistré sur cet appareil';
+      } catch (err) {
+        $('status').textContent = 'Sauvegarde locale indisponible';
+      }
+      ecrireAuto();
+    }
+    function saveMq() {
+      try { localStorage.setItem(MQ_KEY, JSON.stringify(marquants)); } catch (e) {}
+      ecrireAuto();
+    }
+    function load() {
+      try { journal = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }
+      catch (err) { journal = {}; }
+      Object.keys(journal).forEach(function (k) {
+        var e = journal[k];
+        if (!e || typeof e !== 'object') { delete journal[k]; return; }
+        if (!Array.isArray(e.meditations)) e.meditations = [];
+        if (e.meditation && typeof e.meditation === 'object') {
+          if (filledMed(e.meditation)) {
+            var o = { id: newId() };
+            MEDS.forEach(function (f) { o[f] = txt(e.meditation[f]); });
+            e.meditations.push(o);
+          }
+          delete e.meditation;
+        }
+        if (!e.brouillon || typeof e.brouillon !== 'object') e.brouillon = {};
+        if (!e.lecture || typeof e.lecture !== 'object') e.lecture = {};
+        if (!e.enseignement || typeof e.enseignement !== 'object') e.enseignement = {};
+      });
+      if (!Object.keys(journal).length) {
+        try {
+          var old = JSON.parse(localStorage.getItem(OLD) || 'null');
+          if (old) {
+            var t = entry(todayKey());
+            MEDS.forEach(function (f) { if (old[f] !== undefined) t.brouillon[f] = old[f]; });
+            if (old.nbreChapitre !== undefined) t.lecture.nbreChapitre = old.nbreChapitre;
+            if (old.resume !== undefined) t.lecture.resume = old.resume;
+            save();
+          }
+        } catch (err) {}
+      }
+    }
+    function loadMq() {
+      try { marquants = JSON.parse(localStorage.getItem(MQ_KEY) || '[]'); } catch (e) { marquants = []; }
+      if (!Array.isArray(marquants)) marquants = [];
+    }
+
+    // Formulaires : toujours la journée en cours
+    function fieldEl(type, f) { return document.querySelector('[data-type="' + type + '"][data-field="' + f + '"]'); }
+    function fillMedForm() {
+      var src = editId ? findMed(currentDay, editId) : entry(currentDay).brouillon;
+      MEDS.forEach(function (f) { fieldEl('meditation', f).value = src ? txt(src[f]) : ''; });
+      $('edition').hidden = !editId;
+      $('valider').textContent = editId ? 'Terminer la modification' : 'Valider cette méditation';
+    }
+    function fillLecForm() {
+      LECS.forEach(function (f) { fieldEl('lecture', f).value = lecRaw(currentDay, f); });
+    }
+    function fillEnsForm() {
+      ENS_FIELDS.forEach(function (f) { fieldEl('enseignement', f[0]).value = ensRaw(currentDay, f[0]); });
+    }
+    document.querySelectorAll('[data-field]').forEach(function (el) {
+      el.addEventListener('input', function () {
+        var f = el.dataset.field;
+        if (el.dataset.type === 'meditation') {
+          if (editId) {
+            var m = findMed(currentDay, editId);
+            if (m) m[f] = el.value;
+          } else {
+            entry(currentDay).brouillon[f] = el.value;
+          }
+        } else if (el.dataset.type === 'enseignement') {
+          entry(currentDay).enseignement[f] = el.value;
+        } else {
+          entry(currentDay).lecture[f] = el.value;
+        }
+        clearTimeout(timer);
+        timer = setTimeout(function () { save(); refreshAll(); }, 400);
+      });
+    });
+
+    $('valider').addEventListener('click', function () {
+      var msg = $('valider-msg');
+      if (editId) {
+        editId = null;
+        fillMedForm();
+        save();
+        refreshAll();
+        msg.textContent = 'Modification enregistrée.';
+        return;
+      }
+      var b = entry(currentDay).brouillon;
+      if (!filledMed(b)) {
+        msg.textContent = 'Remplis au moins un champ avant de valider.';
+        return;
+      }
+      var o = { id: newId() };
+      MEDS.forEach(function (f) { o[f] = txt(b[f]); });
+      entry(currentDay).meditations.push(o);
+      entry(currentDay).brouillon = {};
+      fillMedForm();
+      save();
+      refreshAll();
+      msg.textContent = 'Méditation validée. Tu peux en commencer une autre.';
+    });
+
+    $('mq-ajouter').addEventListener('click', function () {
+      var v = $('mq-verset').value.trim();
+      if (v === '') {
+        $('mq-msg').textContent = 'Écris le verset avant d’ajouter.';
+        return;
+      }
+      marquants.push({ id: newId(), verset: v, note: $('mq-note').value.trim(), date: todayKey() });
+      saveMq();
+      $('mq-verset').value = '';
+      $('mq-note').value = '';
+      $('mq-msg').textContent = 'Verset ajouté.';
+      refreshAll();
+    });
+
+    $('hist-recherche').addEventListener('input', function (e) { histQuery = norm(e.target.value.trim()); renderHistorique(); });
+    $('mq-recherche').addEventListener('input', function (e) { mqQuery = norm(e.target.value.trim()); renderMqListe(); });
+
+    // Liste : seul le titre est affiché ; un clic isole l'élément et masque les autres
+    var CLES_VUE = { medJour: 'meditation', histMed: 'historique', histLec: 'historique', histEns: 'historique', mqEcrits: 'marques' };
+    function majFocus() {
+      VUES.forEach(function (v) {
+        var ouvertDansVue = Object.keys(CLES_VUE).some(function (c) { return CLES_VUE[c] === v && ouvert[c] != null; });
+        var mise = ouvertDansVue && !(v === 'meditation' && editId);
+        $('vue-' + v).classList.toggle('focus', mise);
+      });
+    }
+    function listeIsolee(container, cle, items, redessiner) {
+      var id = ouvert[cle];
+      if (id != null && !items.some(function (it) { return it.id === id; })) {
+        id = null;
+        ouvert[cle] = null;
+      }
+      var boiteParent = container.closest('.boite');
+      if (boiteParent) {
+        boiteParent.classList.remove('ouverte');
+        if (id != null) boiteParent.classList.add('ouverte');
+      }
+      items.forEach(function (it) {
+        if (id != null && id !== it.id) return;
+        var bloc = make('div', 'element');
+        if (id === it.id) {
+          var retour = make('button', 'retour', '← Retour à la liste');
+          retour.type = 'button';
+          retour.addEventListener('click', function () { ouvert[cle] = null; redessiner(); });
+          bloc.appendChild(retour);
+          bloc.appendChild(make('p', 'contenu-verset', it.entete));
+          bloc.appendChild(make('span', 'date', it.date));
+          it.corps(bloc);
+        } else {
+          var b = make('button', 'titre-verset', it.titre);
+          b.type = 'button';
+          b.addEventListener('click', function () { ouvert[cle] = it.id; redessiner(); });
+          bloc.appendChild(b);
+          bloc.appendChild(make('span', 'date', it.date));
+        }
+        container.appendChild(bloc);
+      });
+      if (!items.length) container.appendChild(make('p', 'vide', 'Rien à afficher pour le moment.'));
+    }
+
+    // Suppression en deux temps, pour éviter les erreurs
+    function boutonSupprimer(surConfirmation) {
+      var zone = make('span', 'duo');
+      var b = make('button', 'bouton-texte danger', 'Supprimer');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        zone.textContent = '';
+        var c = make('button', 'bouton danger', 'Confirmer la suppression');
+        c.type = 'button';
+        c.addEventListener('click', surConfirmation);
+        var a = make('button', 'bouton-texte', 'Annuler');
+        a.type = 'button';
+        a.addEventListener('click', function () { zone.textContent = ''; zone.appendChild(b); });
+        zone.appendChild(c);
+        zone.appendChild(a);
+      });
+      zone.appendChild(b);
+      return zone;
+    }
+
+    function boutonMarque(m) {
+      var b = make('button', 'bouton-texte' + (m.marque ? ' marque' : ''), m.marque ? '★ Retirer des marqués' : '☆ Marquer');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', m.marque ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        m.marque = !m.marque;
+        save();
+        refreshAll();
+      });
+      return b;
+    }
+
+    // Méditations validées
+    function corpsMed(m, k, modifiable) {
+      return function (bloc) {
+        MED_FIELDS.forEach(function (f) {
+          var v = txt(m[f[0]]).trim();
+          if (v !== '') {
+            var p = make('p', 'paragraphe', null);
+            p.appendChild(make('strong', null, f[1]));
+            p.appendChild(document.createTextNode(v));
+            bloc.appendChild(p);
+          }
+        });
+        var rangee = make('div', 'rangee');
+        rangee.appendChild(boutonMarque(m));
+        if (modifiable) {
+          var mod = make('button', 'bouton-texte', 'Modifier');
+          mod.type = 'button';
+          mod.addEventListener('click', function () {
+            editId = m.id;
+            fillMedForm();
+            refreshAll();
+            $('vue-meditation').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          rangee.appendChild(mod);
+          rangee.appendChild(boutonSupprimer(function () {
+            entry(k).meditations = medsOf(k).filter(function (x) { return x.id !== m.id; });
+            if (editId === m.id) editId = null;
+            if (ouvert.medJour === m.id) ouvert.medJour = null;
+            save();
+            fillMedForm();
+            refreshAll();
+          }));
+        }
+        bloc.appendChild(rangee);
+      };
+    }
+    function itemMed(m, k, modifiable) {
+      var verset = txt(m.verset).trim();
+      return {
+        id: m.id,
+        titre: firstLine(verset) || 'Verset non renseigné',
+        entete: verset || 'Verset non renseigné',
+        date: etiquetteJour(k),
+        recherche: MEDS.map(function (f) { return txt(m[f]); }).join(' '),
+        corps: corpsMed(m, k, modifiable)
+      };
+    }
+    function renderMedList() {
+      var box = $('liste-jour');
+      box.textContent = '';
+      var items = validMeds(currentDay);
+      $('liste-titre').textContent = 'Méditations validées aujourd’hui (' + items.length + ')';
+      listeIsolee(box, 'medJour', items.map(function (m) { return itemMed(m, currentDay, true); }), renderMedList);
+      majFocus();
+    }
+
+    // Versets marqués écrits
+    function corpsMq(x) {
+      return function (bloc) {
+        var v = make('textarea', null, null);
+        v.value = x.verset;
+        v.setAttribute('aria-label', 'Verset');
+        var n = make('textarea', null, null);
+        n.value = x.note || '';
+        n.setAttribute('aria-label', 'Ce qu’il m’a dit');
+        n.placeholder = 'Ce qu’il t’a dit';
+        var rangee = make('div', 'rangee');
+        var enregistrer = make('button', 'bouton', 'Enregistrer');
+        enregistrer.type = 'button';
+        enregistrer.addEventListener('click', function () {
+          var nv = v.value.trim();
+          if (!nv) { $('mq-msg').textContent = 'Le verset ne peut pas être vide.'; return; }
+          x.verset = nv;
+          x.note = n.value.trim();
+          saveMq();
+          refreshAll();
+        });
+        rangee.appendChild(enregistrer);
+        rangee.appendChild(boutonSupprimer(function () {
+          marquants = marquants.filter(function (q) { return q.id !== x.id; });
+          saveMq();
+          refreshAll();
+        }));
+        bloc.appendChild(v);
+        bloc.appendChild(n);
+        bloc.appendChild(rangee);
+      };
+    }
+    function renderMqListe() {
+      var box = $('mq-liste');
+      box.textContent = '';
+      $('mq-titre').textContent = 'Mes versets marqués (' + marquants.length + ')';
+      var items = marquants.slice().reverse().filter(function (x) {
+        return contient(txt(x.verset) + ' ' + txt(x.note), mqQuery);
+      });
+      listeIsolee(box, 'mqEcrits', items.map(function (x) {
+        return {
+          id: x.id,
+          titre: firstLine(x.verset) || 'Verset non renseigné',
+          entete: x.verset,
+          date: longDate(x.date),
+          corps: corpsMq(x)
+        };
+      }), renderMqListe);
+      majFocus();
+    }
+
+    // Historique : Méditation (une entrée par verset) et Lecture (une entrée par jour)
+    function corpsLec(k) {
+      return function (bloc) {
+        LEC_FIELDS.forEach(function (f) {
+          var v = lecRaw(k, f[0]).trim();
+          if (v !== '') {
+            var p = make('p', 'paragraphe', null);
+            p.appendChild(make('strong', null, f[1]));
+            p.appendChild(document.createTextNode(v));
+            bloc.appendChild(p);
+          }
+        });
+      };
+    }
+    function corpsEns(k) {
+      return function (bloc) {
+        ENS_FIELDS.forEach(function (f) {
+          var v = ensRaw(k, f[0]).trim();
+          if (v !== '') {
+            var p = make('p', 'paragraphe', null);
+            p.appendChild(make('strong', null, f[1]));
+            p.appendChild(document.createTextNode(v));
+            bloc.appendChild(p);
+          }
+        });
+      };
+    }
+    function renderHistorique() {
+      var liste = $('historique-liste');
+      liste.textContent = '';
+      var days = allDays().reverse();
+
+      var meds = [];
+      days.forEach(function (k) {
+        validMeds(k).forEach(function (m) {
+          var it = itemMed(m, k, false);
+          if (contient(it.recherche + ' ' + it.titre, histQuery)) meds.push(it);
+        });
+      });
+      var lecs = days.filter(lecOk).map(function (k) {
+        return {
+          id: k,
+          titre: lecTitre(k),
+          entete: lecTitre(k),
+          date: etiquetteJour(k),
+          recherche: lecRaw(k, 'livre') + ' ' + lecRaw(k, 'resume'),
+          corps: corpsLec(k)
+        };
+      }).filter(function (it) { return contient(it.recherche, histQuery); });
+      var enss = days.filter(ensOk).map(function (k) {
+        return {
+          id: k,
+          titre: ensTitre(k),
+          entete: ensTitre(k),
+          date: etiquetteJour(k),
+          recherche: ENS_FIELDS.map(function (f) { return ensRaw(k, f[0]); }).join(' '),
+          corps: corpsEns(k)
+        };
+      }).filter(function (it) { return contient(it.recherche, histQuery); });
+      // Étape 1 : les trois catégories. Étape 2 : une seule catégorie, puis un élément isolé.
+      var types = [
+        { cle: 'med', nom: 'Méditation', items: meds, iso: 'histMed' },
+        { cle: 'lec', nom: 'Lecture', items: lecs, iso: 'histLec' },
+        { cle: 'ens', nom: 'Enseignement écouté', items: enss, iso: 'histEns' }
+      ];
+
+      if (histType === null) {
+        types.forEach(function (t) {
+          var boite = make('div', 'boite');
+          var b = make('button', 'titre-verset', t.nom + ' (' + t.items.length + ')');
+          b.type = 'button';
+          b.addEventListener('click', function () { histType = t.cle; renderHistorique(); });
+          boite.appendChild(b);
+          liste.appendChild(boite);
+        });
+      } else {
+        var t = types.filter(function (x) { return x.cle === histType; })[0];
+        var retour = make('button', 'retour', '← Toutes les catégories');
+        retour.type = 'button';
+        retour.addEventListener('click', function () {
+          histType = null;
+          ouvert.histMed = null; ouvert.histLec = null; ouvert.histEns = null;
+          renderHistorique();
+        });
+        var boite = make('div', 'boite');
+        boite.appendChild(retour);
+        boite.appendChild(make('h2', 'titre-boite', t.nom + ' (' + t.items.length + ')'));
+        var conteneur = make('div', 'liste');
+        boite.appendChild(conteneur);
+        liste.appendChild(boite);
+        listeIsolee(conteneur, t.iso, t.items, renderHistorique);
+      }
+      majFocus();
+    }
+
+    // KPI
+    function bestStreak() {
+      var best = 0, run = 0, prev = null;
+      Object.keys(journal).sort().forEach(function (k) {
+        if (fullOk(k)) {
+          run = (prev && prev.complete && addDays(prev.k, 1) === k) ? run + 1 : 1;
+          best = Math.max(best, run);
+          prev = { k: k, complete: true };
+        } else {
+          prev = { k: k, complete: false };
+        }
+      });
+      return best;
+    }
+    function currentStreak() {
+      var k = todayKey();
+      if (!fullOk(k)) k = addDays(k, -1);
+      var n = 0;
+      while (fullOk(k)) { n++; k = addDays(k, -1); }
+      return n;
+    }
+    function renderKpi() {
+      var days = allDays();
+      var chap = 0, medTot = 0;
+      days.forEach(function (k) {
+        var n = parseInt(lecRaw(k, 'nbreChapitre'), 10);
+        if (!isNaN(n)) chap += n;
+        medTot += validMeds(k).length;
+      });
+      var medDays = days.filter(medOk).length;
+      var best = bestStreak();
+      var cur = currentStreak();
+      var last30 = [];
+      var complets = 0;
+      for (var i = 29; i >= 0; i--) {
+        var k = addDays(todayKey(), -i);
+        last30.push(k);
+        if (fullOk(k)) complets++;
+      }
+      $('k-jours').textContent = days.length;
+      $('k-serie').textContent = cur;
+      $('k-best').textContent = best;
+      $('k-chap').textContent = chap;
+      $('k-medtot').textContent = medTot;
+      $('k-taux').textContent = Math.round(complets / 30 * 100) + ' %';
+
+      var grille = $('grille');
+      grille.textContent = '';
+      last30.forEach(function (d) {
+        var etat = fullOk(d) ? 'complet' : (medOk(d) || lecOk(d)) ? 'partiel' : 'vide';
+        var c = make('div', etat === 'vide' ? 'case' : 'case ' + etat);
+        c.title = longDate(d) + ' : ' + etat;
+        grille.appendChild(c);
+      });
+
+      var reussites = [
+        ['Première entrée', days.length >= 1],
+        ['3 jours complets d’affilée', best >= 3],
+        ['7 jours complets d’affilée', best >= 7],
+        ['30 jours complets d’affilée', best >= 30],
+        ['10 jours de méditation', medDays >= 10],
+        ['50 méditations validées', medTot >= 50],
+        ['50 chapitres lus', chap >= 50],
+        ['100 chapitres lus', chap >= 100]
+      ];
+      var ul = $('reussites');
+      ul.textContent = '';
+      reussites.forEach(function (r) { ul.appendChild(make('li', r[1] ? 'ok' : '', r[0])); });
+    }
+
+    // Affichage
+    function renderStatut() {
+      var s = $('statut');
+      s.textContent = '';
+      s.appendChild(make('span', 'date', null));
+      s.firstChild.textContent = longDate(currentDay);
+      s.appendChild(document.createTextNode(
+        ' · Méditations validées : ' + validMeds(currentDay).length + ' · Lecture : ' + lecCount(currentDay) + '/3' +
+        ' · Enseignement : ' + ensCount(currentDay) + '/3'
+      ));
+    }
+    function refreshAll() {
+      renderStatut();
+      renderMedList();
+      renderMqListe();
+      renderHistorique();
+      renderSauvegarde();
+      if (vueActive === 'kpi') renderKpi();
+    }
+
+    // Vues
+    var onglets = document.querySelectorAll('.onglet');
+    function montrer(nom) {
+      vueActive = nom;
+      VUES.forEach(function (v) { $('vue-' + v).hidden = (v !== nom); });
+      onglets.forEach(function (o) {
+        var actif = o.dataset.cible === nom;
+        o.setAttribute('aria-selected', actif ? 'true' : 'false');
+        o.tabIndex = actif ? 0 : -1;
+      });
+      refreshAll();
+      try { localStorage.setItem(TAB_KEY, nom); } catch (e) {}
+    }
+    onglets.forEach(function (o) {
+      o.addEventListener('click', function () { montrer(o.dataset.cible); });
+    });
+    document.querySelector('nav.onglets').addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var current = Array.prototype.indexOf.call(onglets, document.activeElement);
+      if (current < 0) return;
+      var suivant = (current + (e.key === 'ArrowRight' ? 1 : onglets.length - 1)) % onglets.length;
+      onglets[suivant].focus();
+      montrer(onglets[suivant].dataset.cible);
+    });
+
+    // Passage à minuit : la journée précédente se verrouille
+    function surveillerJour() {
+      if (todayKey() !== currentDay) {
+        currentDay = todayKey();
+        editId = null;
+        fillMedForm();
+        fillLecForm();
+        fillEnsForm();
+        refreshAll();
+      }
+    }
+
+    // Sauvegarde : export, import (fusion, rien n'est supprimé)
+    function renderSauvegarde() {
+      var d = null;
+      try { d = localStorage.getItem(BK_KEY); } catch (e) {}
+      var info = $('sauvegarde-info');
+      if (!d) {
+        info.textContent = 'Aucune sauvegarde exportée pour le moment.';
+        return;
+      }
+      var dt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? parseKey(d) : new Date(d);
+      var jours = Math.floor((Date.now() - dt.getTime()) / 86400000);
+      var quand = longDate(keyOf(dt)) + (/T/.test(d)
+        ? ' à ' + dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+        : '');
+      info.textContent = 'Dernière sauvegarde exportée le ' + quand + '.' +
+        (jours > 7 ? ' Pense à en exporter une nouvelle.' : '');
+    }
+    function contenuSauvegarde() {
+      return JSON.stringify({
+        application: 'TRANSFORMATION',
+        version: 4,
+        exporte_le: new Date().toISOString(),
+        journal: journal,
+        marquants: marquants
+      }, null, 2);
+    }
+    function exporter() {
+      var blob = new Blob([contenuSauvegarde()], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'transformation-sauvegarde-' + todayKey() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+      try { localStorage.setItem(BK_KEY, new Date().toISOString()); } catch (e) {}
+      renderSauvegarde();
+    }
+    function fusionner(data) {
+      var ajouts = 0;
+      if (data.journal && typeof data.journal === 'object') {
+        Object.keys(data.journal).forEach(function (k) {
+          var src = data.journal[k];
+          if (!src || typeof src !== 'object') return;
+          var dst = entry(k);
+          (Array.isArray(src.meditations) ? src.meditations : []).forEach(function (m) {
+            if (!m || typeof m !== 'object' || !m.id) return;
+            if (!dst.meditations.some(function (x) { return x.id === m.id; })) {
+              dst.meditations.push(m);
+              ajouts++;
+            }
+          });
+          if (src.enseignement && typeof src.enseignement === 'object') {
+            ENS_FIELDS.forEach(function (f) {
+              if (txt(dst.enseignement[f[0]]).trim() === '' && txt(src.enseignement[f[0]]).trim() !== '') {
+                dst.enseignement[f[0]] = src.enseignement[f[0]];
+                ajouts++;
+              }
+            });
+          }
+          if (src.lecture && typeof src.lecture === 'object') {
+            LECS.forEach(function (f) {
+              if (txt(dst.lecture[f]).trim() === '' && txt(src.lecture[f]).trim() !== '') {
+                dst.lecture[f] = src.lecture[f];
+                ajouts++;
+              }
+            });
+          }
+        });
+      }
+      if (Array.isArray(data.marquants)) {
+        data.marquants.forEach(function (q) {
+          if (q && q.id && !marquants.some(function (x) { return x.id === q.id; })) {
+            marquants.push(q);
+            ajouts++;
+          }
+        });
+        saveMq();
+      }
+      return ajouts;
+    }
+    $('exporter').addEventListener('click', exporter);
+    $('importer-bouton').addEventListener('click', function () { $('importer-fichier').click(); });
+    $('importer-fichier').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var lecteur = new FileReader();
+      lecteur.onload = function () {
+        var msg = $('sauvegarde-msg');
+        try {
+          var data = JSON.parse(lecteur.result);
+          if (!data || data.application !== 'TRANSFORMATION') throw new Error('format');
+          var n = fusionner(data);
+          save();
+          msg.textContent = n > 0
+            ? 'Sauvegarde importée : ' + n + ' élément(s) ajouté(s). Rien n’a été supprimé.'
+            : 'Sauvegarde importée : aucune donnée nouvelle.';
+          refreshAll();
+        } catch (err) {
+          msg.textContent = 'Ce fichier n’est pas une sauvegarde TRANSFORMATION valide.';
+        }
+        e.target.value = '';
+      };
+      lecteur.readAsText(f);
+    });
+
+    // Sauvegarde automatique dans un fichier choisi (Chrome ou Edge sur ordinateur)
+    function dbFaire(mode, action) {
+      return new Promise(function (res, rej) {
+        var r = indexedDB.open('transformation', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('fichiers'); };
+        r.onerror = function () { rej(r.error); };
+        r.onsuccess = function () {
+          var t = r.result.transaction('fichiers', mode);
+          var rq = action(t.objectStore('fichiers'));
+          t.oncomplete = function () { res(rq ? rq.result : undefined); };
+          t.onerror = function () { rej(t.error); };
+        };
+      });
+    }
+    function autoEtat(texte) { $('auto-etat').textContent = texte; }
+    function autoPossible() {
+      return typeof window.showSaveFilePicker === 'function' && typeof indexedDB !== 'undefined';
+    }
+    function autorise() {
+      return autoHandle
+        ? autoHandle.queryPermission({ mode: 'readwrite' }).then(function (p) { return p === 'granted'; })
+        : Promise.resolve(false);
+    }
+    function majBoutonAuto() {
+      var b = $('auto-bouton');
+      if (!autoHandle) { b.textContent = 'Choisir le fichier de sauvegarde automatique'; b.hidden = false; return; }
+      autorise().then(function (ok) {
+        b.hidden = ok;
+        b.textContent = 'Réactiver la sauvegarde automatique';
+        autoEtat(ok ? 'Sauvegarde automatique active.' : 'Autorisation à renouveler : clique sur « Réactiver ».');
+      });
+    }
+    function ecrireAuto() {
+      if (!autoHandle) return;
+      autorise().then(function (ok) {
+        if (!ok) { majBoutonAuto(); return; }
+        return autoHandle.createWritable().then(function (w) {
+          return w.write(contenuSauvegarde()).then(function () { return w.close(); });
+        }).then(function () {
+          autoEtat('Sauvegarde automatique à jour (' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ').');
+        });
+      }).catch(function () {
+        autoEtat('La sauvegarde automatique a été interrompue. Réactive-la avec le bouton ci-dessous.');
+        majBoutonAuto();
+      });
+    }
+    function nouveauFichier() {
+      window.showSaveFilePicker({
+        suggestedName: 'transformation-sauvegarde-auto.json',
+        types: [{ description: 'Sauvegarde TRANSFORMATION', accept: { 'application/json': ['.json'] } }]
+      }).then(function (h) {
+        autoHandle = h;
+        return dbFaire('readwrite', function (s) { return s.put(h, 'fichier'); });
+      }).then(function () {
+        ecrireAuto();
+        majBoutonAuto();
+      }).catch(function (err) {
+        // Aucun message : l'utilisateur a annulé ou le choix n'a pas abouti.
+      });
+    }
+    function choisirAuto() {
+      if (!autoPossible()) {
+        autoEtat('Indisponible sur ce navigateur : utilise Chrome ou Edge sur ordinateur.');
+        return;
+      }
+      if (!autoHandle) { nouveauFichier(); return; }
+      autorise().then(function (ok) {
+        if (ok) return nouveauFichier();
+        return autoHandle.requestPermission({ mode: 'readwrite' }).then(function (p) {
+          if (p === 'granted') { ecrireAuto(); majBoutonAuto(); }
+          else autoEtat('Autorisation refusée.');
+        });
+      }).catch(function () {});
+    }
+    function restaurerAuto() {
+      if (!autoPossible()) {
+        autoEtat('La sauvegarde automatique demande Chrome ou Edge sur ordinateur. Ailleurs, utilise l’export manuel.');
+        $('auto-bouton').disabled = true;
+        return;
+      }
+      dbFaire('readonly', function (s) { return s.get('fichier'); }).then(function (h) {
+        if (h) { autoHandle = h; majBoutonAuto(); }
+        else autoEtat('Aucune sauvegarde automatique configurée.');
+      }).catch(function () {
+        autoEtat('Aucune sauvegarde automatique configurée.');
+      });
+    }
+    $('auto-bouton').addEventListener('click', choisirAuto);
+
+    // Demande au navigateur de ne pas effacer les données de ce fichier
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().then(function (ok) {
+        $('sauvegarde-msg').textContent = ok
+          ? 'Stockage protégé : le navigateur ne doit pas effacer tes données automatiquement.'
+          : 'Stockage non protégé : exporte régulièrement une sauvegarde.';
+      }).catch(function () {});
+    }
+
+    load();
+    loadMq();
+    restaurerAuto();
+    fillMedForm();
+    fillLecForm();
+    fillEnsForm();
+    var stocke = null;
+    try { stocke = localStorage.getItem(TAB_KEY); } catch (e) {}
+    montrer(VUES.indexOf(stocke) !== -1 ? stocke : 'meditation');
+    setInterval(surveillerJour, 60000);
+    document.addEventListener('visibilitychange', surveillerJour);
+  })();
+</script>
+</body>
+</html>
