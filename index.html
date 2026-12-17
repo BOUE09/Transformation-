@@ -4,25 +4,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TRANSFORMATION</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FF5A1F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --fond:#ECE8DF;      /* papier gris-beige */
-    --carte:#F7F4EE;     /* feuille */
-    --encre:#22201C;     /* texte */
-    --doux:#6E685C;      /* texte secondaire */
-    --orange:#FF5A1F;    /* contour des boîtes, action */
-    --sauge:#7D8B6F;     /* jour complet */
-    --ocre:#C9A24A;      /* jour partiel */
-    --trait:#D6CFC0;     /* séparateurs */
-    --danger:#A8321C;
+    --fond:#FFF3E4;      /* aube : papier chaud */
+    --carte:#FFFFFF;
+    --encre:#1D1B3A;     /* encre indigo, très lisible */
+    --doux:#5E5A78;
+    --orange:#FF5A1F;    /* énergie : contours, actions, progression */
+    --indigo:#2F3A8F;    /* chiffres et sélection */
+    --vert:#119A65;      /* jour complet */
+    --soleil:#FFC23C;    /* jour partiel */
+    --trait:#F3D9BD;
+    --danger:#C4302A;
+    --display:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;
+    --texte:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --fond:#1A1914; --carte:#24221C; --encre:#EDE8DC; --doux:#A39C8C;
-      --sauge:#9AAA86; --ocre:#D7B762; --trait:#3A372E; --danger:#E0785F;
+      --fond:#15142B; --carte:#1F1E3A; --encre:#FFF3E4; --doux:#B9B4D2;
+      --indigo:#A9B3FF; --vert:#45D59E; --soleil:#FFC23C; --trait:#3A3862; --danger:#FF8C7C;
     }
   }
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -30,91 +37,104 @@
   *{box-sizing:border-box}
   body{
     margin:0;background:var(--fond);color:var(--encre);
-    font-family:'Newsreader',Georgia,'Times New Roman',serif;
-    font-size:1.0625rem;line-height:1.6;min-height:100vh;
+    font-family:var(--texte);font-size:1.0625rem;line-height:1.6;min-height:100vh;
   }
-  .page{max-width:44rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
-  .entete{animation:apparition .6s ease-out both}
-  @keyframes apparition{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .page{max-width:46rem;margin:0 auto;padding:2.2rem 1.25rem 4rem}
+  .entete{animation:lever .7s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes lever{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   h1{
-    margin:0;font-size:1.9rem;font-weight:500;letter-spacing:.32em;
-    color:var(--encre);
+    margin:0;font-family:var(--display);font-size:2.1rem;font-weight:800;
+    letter-spacing:-.02em;line-height:1;color:var(--encre);
+    display:flex;align-items:center;gap:.7rem;
   }
-  .statut{margin:.6rem 0 0;color:var(--doux);font-size:.98rem}
-  .statut .date{color:var(--encre);font-weight:500}
+  /* Le soleil : une seule marque, qui rappelle l'aube */
+  h1::before{
+    content:"";flex:none;width:1.1rem;height:1.1rem;border-radius:50%;
+    background:var(--orange);box-shadow:0 0 0 .32rem color-mix(in srgb,var(--orange) 22%,transparent);
+  }
+  .accroche{margin:.7rem 0 0;font-family:var(--display);font-size:1.3rem;font-weight:600;color:var(--encre);letter-spacing:-.01em}
+  .statut{margin:.5rem 0 0;color:var(--doux);font-size:.95rem}
+  .statut .date{color:var(--encre);font-weight:700}
 
-  /* Onglets : soulignés, pas en pastilles */
+  /* Rubriques : pastilles pleines, la rubrique active s'allume en orange */
   nav.onglets{
-    display:flex;gap:1.5rem;overflow-x:auto;margin:2rem 0 1.5rem;
-    border-bottom:1px solid var(--trait);scrollbar-width:none;
+    display:flex;gap:.5rem;overflow-x:auto;margin:1.8rem 0 1.2rem;
+    padding:.3rem;border-radius:999px;background:var(--carte);
+    border:2px solid var(--trait);scrollbar-width:none;
   }
   nav.onglets::-webkit-scrollbar{display:none}
   .onglet{
-    appearance:none;background:none;border:0;padding:.6rem 0 .7rem;
-    font:inherit;font-size:1rem;color:var(--doux);cursor:pointer;white-space:nowrap;
-    border-bottom:2px solid transparent;margin-bottom:-1px;
+    appearance:none;border:2px solid transparent;background:none;
+    padding:.5rem 1rem;border-radius:999px;
+    font:inherit;font-size:.98rem;font-weight:600;color:var(--doux);
+    cursor:pointer;white-space:nowrap;transition:background .2s,color .2s;
   }
-  .onglet[aria-selected="true"]{color:var(--encre);border-bottom-color:var(--orange);font-weight:500}
-  .onglet:hover{color:var(--encre)}
+  nav.onglets .onglet{flex:1 0 auto;text-align:center}
+  .onglet:hover{color:var(--encre);background:color-mix(in srgb,var(--orange) 12%,transparent)}
+  .onglet[aria-selected="true"]{background:var(--orange);color:#1D1B3A;border-color:var(--orange)}
 
-  :focus-visible{outline:2px solid var(--encre);outline-offset:3px}
+  :focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:6px}
 
-  /* Boîtes : contour orange vif */
+  /* Boîtes : contour orange vif, et une ombre décalée comme une carte à cocher */
   .boite{
-    background:var(--carte);border:2px solid var(--orange);border-radius:4px;
-    padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.6rem;
+    background:var(--carte);border:2px solid var(--orange);border-radius:18px;
+    padding:1.2rem 1.3rem;display:flex;flex-direction:column;gap:.65rem;
+    box-shadow:4px 4px 0 var(--orange);
   }
-  .boite + .boite{margin-top:1rem}
-  .boites{display:grid;gap:1rem;grid-template-columns:1fr}
+  .boite + .boite{margin-top:1.2rem}
+  .boites{display:grid;gap:1.2rem;grid-template-columns:1fr}
   @media (min-width:640px){.boites{grid-template-columns:1fr 1fr}.boites .pleine{grid-column:1/-1}}
-  .titre-boite{font-size:1.25rem;font-weight:500;margin:0;color:var(--encre)}
-  .champ-label{font-size:.92rem;font-weight:600;color:var(--doux);margin:0}
+  .titre-boite{font-family:var(--display);font-size:1.35rem;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--encre)}
+  .champ-label{font-size:.92rem;font-weight:700;color:var(--doux);margin:0}
   textarea,input[type="number"],input[type="text"],input[type="search"]{
     font:inherit;color:var(--encre);background:var(--fond);
-    border:1px solid var(--trait);border-radius:3px;padding:.6rem .7rem;width:100%;
+    border:2px solid var(--trait);border-radius:12px;padding:.6rem .8rem;width:100%;
   }
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--orange)}
   textarea{min-height:6rem;resize:vertical;line-height:1.55}
   input[type="number"]{max-width:10rem}
   input[type="search"]{max-width:24rem}
   .recherche{margin:0 0 1rem}
 
   .notice{
-    border-left:3px solid var(--orange);padding:.6rem .9rem;margin:0 0 1.2rem;
-    color:var(--encre);background:var(--carte);font-size:.97rem;
+    border-left:6px solid var(--orange);border-radius:14px;padding:.75rem 1rem;margin:0 0 1.3rem;
+    color:var(--encre);background:var(--carte);font-size:.98rem;
   }
   .aide{color:var(--doux);font-size:.92rem;margin:0}
   .rangee{display:flex;flex-wrap:wrap;gap:.6rem 1.1rem;align-items:center;justify-content:space-between}
 
-  /* Boutons */
+  /* Boutons : pleins, arrondis, avec un appui visible */
   .bouton{
-    appearance:none;border:0;background:var(--orange);color:var(--encre);
-    padding:.6rem 1.2rem;border-radius:3px;font:inherit;font-weight:600;cursor:pointer;
+    appearance:none;border:0;background:var(--orange);color:#1D1B3A;
+    padding:.7rem 1.4rem;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;
+    box-shadow:0 4px 0 #B63C10;transition:transform .08s,box-shadow .08s,filter .2s;
   }
-  .bouton:hover{filter:brightness(.96)}
+  .bouton:hover{filter:brightness(1.05)}
+  .bouton:active{transform:translateY(3px);box-shadow:0 1px 0 #B63C10}
   .bouton-texte{
-    appearance:none;background:none;border:0;padding:.3rem 0;font:inherit;
-    color:var(--encre);text-decoration:underline;text-underline-offset:3px;
+    appearance:none;background:none;border:0;padding:.3rem 0;font:inherit;font-weight:600;
+    color:var(--indigo);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;
     text-decoration-color:var(--orange);cursor:pointer;
   }
   .bouton-texte.danger{color:var(--danger)}
-  .bouton.danger{background:var(--danger);color:#fff}
-  .bouton-texte.marque{color:var(--encre);font-weight:600}
+  .bouton.danger{background:var(--danger);color:#fff;box-shadow:0 4px 0 #7E1C17}
+  .bouton-texte.marque{color:var(--encre);font-weight:700}
 
   /* Listes : titres seuls, puis contenu isolé */
   .liste{display:flex;flex-direction:column;gap:0}
-  .element{padding:.85rem 0;border-top:1px solid var(--trait);display:flex;flex-direction:column;gap:.35rem}
+  .element{padding:.9rem 0;border-top:2px dashed var(--trait);display:flex;flex-direction:column;gap:.35rem}
   .element:first-child{border-top:0;padding-top:.2rem}
   .titre-verset{
     appearance:none;background:none;border:0;padding:0;margin:0;text-align:left;
-    font:inherit;font-size:1.12rem;color:var(--encre);cursor:pointer;
+    font-family:var(--display);font-size:1.12rem;font-weight:600;color:var(--encre);cursor:pointer;
     white-space:pre-wrap;overflow-wrap:anywhere;
   }
-  .titre-verset:hover{text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:4px}
-  .date{color:var(--doux);font-size:.88rem}
-  .contenu-verset{font-size:1.25rem;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere;margin:.2rem 0}
+  .titre-verset:hover{color:var(--indigo);text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:4px}
+  .date{color:var(--doux);font-size:.88rem;font-weight:600}
+  .contenu-verset{font-family:var(--display);font-size:1.3rem;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere;margin:.2rem 0;letter-spacing:-.01em}
   .paragraphe{margin:0;white-space:pre-wrap}
-  .paragraphe strong{font-weight:600;color:var(--doux);font-size:.92rem;display:block}
-  .retour{appearance:none;background:none;border:0;padding:0;font:inherit;color:var(--doux);cursor:pointer;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
+  .paragraphe strong{font-weight:700;color:var(--indigo);font-size:.9rem;display:block;letter-spacing:.01em}
+  .retour{appearance:none;background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--indigo);cursor:pointer;align-self:flex-start;text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:4px}
   .vide{color:var(--doux);font-style:italic;margin:0}
   .duo{display:inline-flex;gap:.8rem;align-items:center;flex-wrap:wrap}
 
@@ -125,26 +145,101 @@
   @media (min-width:640px){.meta-form{grid-template-columns:1fr 1fr}.meta-form .pleine{grid-column:1/-1}}
   .champ{display:flex;flex-direction:column;gap:.35rem}
 
-  /* KPI */
-  .chiffres{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem 1.2rem}
+  /* Tableau de bord : des chiffres qui se lisent de loin */
+  .chiffres{display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem 1.2rem}
+  .progression{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:1.2rem 0 0}
+  .repere{display:flex;flex-direction:column;align-items:center;gap:1.4rem;margin-top:1rem;text-align:center}
+  .repere-ligne{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:100%}
+  .repere-ligne .progression{margin:0}
+  .repere-bar{position:relative;width:80%}
+  .repere-bar .barre-suivi{margin:0}
+  .repere-bar::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,rgba(0,0,0,.14) 1px,transparent 1px);background-size:25% 100%;background-repeat:repeat-x}
+  .sous-titre{font-family:var(--display);font-size:1.1rem;font-weight:700;margin:1.6rem 0 .3rem}
+  .repere-axe{display:flex;justify-content:space-between;font-size:.78rem;color:var(--doux)}
+  .barre-suivi{height:10px;background:var(--trait);border-radius:999px;overflow:hidden;margin:1.1rem 0 .6rem}
+  .barre-suivi span{display:block;height:100%;width:0;background:var(--orange);border-radius:999px}
   @media (min-width:640px){.chiffres{grid-template-columns:repeat(3,1fr)}}
-  .chiffre{font-size:2.1rem;font-weight:500;line-height:1.1;color:var(--encre)}
-  .chiffre-lib{color:var(--doux);font-size:.9rem;margin-top:.2rem}
-  .grille{display:grid;grid-template-columns:repeat(10,1fr);gap:.35rem}
-  .case{aspect-ratio:1;border-radius:2px;background:var(--trait)}
-  .case.complet{background:var(--sauge)}
-  .case.partiel{background:var(--ocre)}
-  .legende{display:flex;gap:1.2rem;flex-wrap:wrap;color:var(--doux);font-size:.88rem}
-  .legende span::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.4rem;background:var(--c)}
-  .reussites{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
+  .chiffre{font-family:var(--display);font-size:2.6rem;font-weight:800;line-height:1;color:var(--indigo);letter-spacing:-.03em}
+  .chiffre-lib{color:var(--doux);font-size:.9rem;font-weight:600;margin-top:.35rem}
+  .grille{display:grid;grid-template-columns:repeat(10,1fr);gap:.4rem}
+  .case{aspect-ratio:1;border-radius:8px;background:var(--trait)}
+  .case.complet{background:var(--vert)}
+  .case.partiel{background:var(--soleil)}
+  .legende{display:flex;gap:1.2rem;flex-wrap:wrap;color:var(--doux);font-size:.88rem;font-weight:600}
+  .legende span::before{content:"";display:inline-block;width:.75rem;height:.75rem;border-radius:50%;margin-right:.4rem;background:var(--c)}
+  .reussites{list-style:none;padding:0;margin:0;display:grid;gap:.45rem}
   .reussites li{color:var(--doux)}
-  .reussites li.ok{color:var(--encre)}
-  .reussites li.ok::before{content:"✓  ";color:var(--sauge);font-weight:600}
+  .reussites li.ok{color:var(--encre);font-weight:600}
+  .reussites li.ok::before{content:"✓  ";color:var(--vert);font-weight:800}
 
-  .etat{text-align:center;color:var(--doux);font-size:.9rem;min-height:1.4em;margin-top:1.5rem}
+  .etat{text-align:center;color:var(--doux);font-size:.92rem;font-weight:600;min-height:1.4em;margin-top:1.5rem}
+
+  .barre{height:.7rem;background:var(--trait);border-radius:999px;overflow:hidden}
+  .barre span{display:block;height:100%;background:var(--orange);border-radius:999px;width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .livre-ligne{display:grid;gap:.25rem;color:var(--doux);font-size:.95rem}
+  .semaine{display:flex;gap:.6rem;align-items:flex-end;height:7.5rem}
+  .colonne{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.3rem;height:100%}
+  .barre-jour{width:100%;background:var(--orange);border-radius:8px 8px 0 0}
+  .semaine .date{font-size:.8rem}
+
+  nav.sous{display:flex;gap:.5rem;overflow-x:auto;margin:0 0 1.2rem;scrollbar-width:none}
+  nav.sous::-webkit-scrollbar{display:none}
+  nav.sous .onglet{font-size:.92rem;padding:.42rem .95rem;border:2px solid var(--trait);background:var(--carte)}
+  nav.sous .onglet[aria-selected="true"]{background:var(--indigo);color:var(--fond);border-color:var(--indigo)}
+  nav.sous .onglet:hover{background:var(--carte);color:var(--indigo);border-color:var(--indigo)}
+
+  .jour-liste{list-style:none;padding:0;margin:0;display:grid;gap:.6rem}
+  .jour-liste li{display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap}
+  .regles{border:0;padding:0;margin:0;display:grid;gap:.45rem}
+  .maj{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;justify-content:space-between}
+  @media (pointer:coarse){
+    .bouton,.bouton-texte,.onglet,.retour,.titre-verset{min-height:2.75rem;display:inline-flex;align-items:center}
+    textarea,input,select{font-size:1.05rem}
+  }
+  .sous-titre{font-family:var(--display);font-size:1rem;font-weight:700;color:var(--indigo);margin:.6rem 0 0}
+  .regles legend{padding:0;margin-bottom:.3rem}
+  .regles label{display:flex;gap:.5rem;align-items:center}
+
+  /* Messages d'encouragement : apparaissent au moment où une mission est accomplie */
+  .message{
+    position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:50;
+    width:min(34rem,calc(100% - 2rem));background:var(--carte);color:var(--encre);
+    border:2px solid var(--orange);border-radius:18px;box-shadow:4px 4px 0 var(--orange);
+    padding:.9rem 1.1rem;font-family:var(--display);font-size:1.12rem;font-weight:600;line-height:1.35;
+    animation:lever .45s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .message.succes{background:var(--orange);color:#1D1B3A}
+  .message.soir{border-color:var(--indigo)}
+  .message .petit{display:block;font-family:var(--texte);font-size:.85rem;font-weight:600;color:var(--doux);margin-bottom:.2rem}
+  .message.succes .petit{color:#1D1B3A}
+
+  /* Graphiques du tableau de bord */
+  .graphique{width:100%}
+  .graphique svg{width:100%;height:auto;display:block;overflow:visible}
+  .graphique .axe{stroke:var(--trait);stroke-width:1}
+  .graphique text{font-family:var(--texte);font-size:11px;fill:var(--doux)}
+  .graphique .courbe{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+  .graphique .point{stroke:var(--carte);stroke-width:2}
+  .donut-zone{display:grid;grid-template-columns:9rem 1fr;gap:1rem;align-items:center}
+  @media (max-width:480px){.donut-zone{grid-template-columns:1fr}}
+  .donut-zone svg{width:100%;height:auto}
+  .donut-liste{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;font-size:.95rem}
+  .donut-liste li{display:flex;align-items:center;gap:.5rem}
+  .donut-liste i{width:.75rem;height:.75rem;border-radius:50%;display:inline-block;flex:none;background:var(--c)}
+  .barres-h{display:grid;gap:.55rem}
+  .barre-h{display:grid;grid-template-columns:6.5rem 1fr 2.2rem;gap:.6rem;align-items:center;font-size:.95rem}
+  .barre-h .piste{height:.75rem;background:var(--trait);border-radius:999px;overflow:hidden}
+  .barre-h .plein{display:block;height:100%;background:var(--orange);border-radius:999px}
+  .barre-h .val{font-weight:700;text-align:right}
+  .barre-h .nom{overflow-wrap:anywhere}
 
   /* Mise au point : un élément ouvert masque les autres boîtes de l'onglet */
-  .focus .boite:not(.ouverte){display:none}
+  .focus .boite:not(.ouverte):not(.fixe){display:none}
+  .titre-boite.titre-bouton{appearance:none;background:none;border:0;padding:0;margin:0;width:100%;text-align:left;cursor:pointer;font-family:var(--display);font-size:1.35rem;font-weight:700;letter-spacing:-.01em;color:var(--encre);display:flex;justify-content:space-between;align-items:center;gap:1rem}
+  .titre-bouton::after{content:"＋";color:var(--orange);font-weight:800;font-size:1.3rem;line-height:1}
+  .titre-bouton[aria-expanded="true"]::after{content:"−"}
+  .titre-bouton:hover{color:var(--indigo)}
+  .contenu-boite{display:flex;flex-direction:column;gap:.65rem}
   .focus .recherche{display:none}
   .focus .boites{grid-template-columns:1fr}
 </style>
@@ -153,20 +248,30 @@
 <div class="page">
   <header class="entete">
     <h1>TRANSFORMATION</h1>
+    <p class="accroche">Chaque jour, un pas de plus.</p>
     <p class="statut" id="statut"></p>
   </header>
 
+  <div class="notice maj" id="maj" hidden>
+    <span>Une nouvelle version de TRANSFORMATION est prête.</span>
+    <button type="button" class="bouton" id="maj-bouton">Mettre à jour</button>
+  </div>
+
   <nav class="onglets" role="tablist" aria-label="Sections">
-    <button class="onglet" role="tab" aria-selected="false" data-cible="kpi" tabindex="-1">KPI</button>
-    <button class="onglet" role="tab" aria-selected="false" data-cible="lecture" tabindex="-1">Lecture</button>
-    <button class="onglet" role="tab" aria-selected="false" data-cible="marques" tabindex="-1">Versets marqués</button>
+    <button class="onglet" role="tab" aria-selected="false" data-cible="accueil" tabindex="-1">Accueil</button>
     <button class="onglet" role="tab" aria-selected="true" data-cible="meditation">Méditation</button>
-    <button class="onglet" role="tab" aria-selected="false" data-cible="enseignement" tabindex="-1">Enseignement écouté</button>
-    <button class="onglet" role="tab" aria-selected="false" data-cible="historique" tabindex="-1">Historique</button>
+    <button class="onglet" role="tab" aria-selected="false" data-cible="parole" tabindex="-1">Parole</button>
+    <button class="onglet" role="tab" aria-selected="false" data-cible="prieres" tabindex="-1">Prières</button>
+    <button class="onglet" role="tab" aria-selected="false" data-cible="journal" tabindex="-1">Journal</button>
   </nav>
 
-  <!-- KPI -->
-  <section id="vue-kpi" hidden>
+  <div id="zone-accueil" hidden>
+    <nav class="sous" aria-label="Accueil">
+      <button class="onglet" type="button" role="tab" aria-selected="true" data-cible="kpi">Tableau de bord</button>
+      <button class="onglet" type="button" role="tab" aria-selected="false" data-cible="bilan" tabindex="-1">Bilan</button>
+      <button class="onglet" type="button" role="tab" aria-selected="false" data-cible="reglages" tabindex="-1">Réglages</button>
+    </nav>
+<section id="vue-kpi" hidden>
     <div class="boites">
       <div class="boite pleine">
         <h2 class="titre-boite">Vue d’ensemble</h2>
@@ -178,8 +283,21 @@
           <div><div class="chiffre" id="k-medtot">0</div><div class="chiffre-lib">Méditations validées</div></div>
           <div><div class="chiffre" id="k-taux">0 %</div><div class="chiffre-lib">Jours complets sur 30 jours</div></div>
         </div>
+        <div class="repere" id="repere">
+          <div class="repere-ligne">
+            <p class="progression" id="k-medpct">Méditation : 0%</p>
+            <div class="repere-bar"><div class="barre-suivi"><span id="k-medbarre"></span></div></div>
+            <p class="aide" id="k-meddetail"></p>
+          </div>
+          <div class="repere-ligne">
+            <p class="progression" id="k-lecpct">Lecture : 0%</p>
+            <div class="repere-bar"><div class="barre-suivi"><span id="k-lecbarre"></span></div></div>
+            <p class="aide" id="k-lecdetail"></p>
+          </div>
+        </div>
+        <p class="aide" id="k-periode"></p>
+        <div class="graphique" id="ch-course"></div>
       </div>
-
       <div class="boite pleine">
         <h2 class="titre-boite">Les 30 derniers jours</h2>
         <div class="grille" id="grille"></div>
@@ -189,15 +307,99 @@
           <span style="--c:var(--trait)">Vide</span>
         </div>
       </div>
-
       <div class="boite pleine">
-        <h2 class="titre-boite">Réalisations</h2>
-        <ul class="reussites" id="reussites"></ul>
+        <h2 class="titre-boite">Régularité et progression sur 12 semaines</h2>
+        <p class="aide">Chaque semaine, dans un même repère : méditations validées, jours complets et chapitres lus (cumul).</p>
+        <div class="graphique" id="ch-semaines"></div>
+      </div>
+            <div class="boite pleine">
+        <h2 class="titre-boite">Vie spirituelle</h2>
+        <div class="chiffres">
+          <div><div class="chiffre" id="k-pr">0</div><div class="chiffre-lib">Prières enregistrées</div></div>
+          <div><div class="chiffre" id="k-exauc">0</div><div class="chiffre-lib">Prières exaucées</div></div>
+          <div><div class="chiffre" id="k-gr">0</div><div class="chiffre-lib">Sujets de gratitude</div></div>
+          <div><div class="chiffre" id="k-ens">0</div><div class="chiffre-lib">Jours avec un enseignement</div></div>
+        </div>
+      
+        <h3 class="sous-titre">Mon journal spirituel</h3>
+        <p class="aide">Les catégories de tes entrées.</p>
+        <div class="donut-zone" id="ch-journal-cat"></div>
+      
+        <h3 class="sous-titre">Mes prières</h3>
+        <p class="aide">Où en sont tes demandes.</p>
+        <div class="donut-zone" id="ch-prieres-statut"></div>
+      
       </div>
 
+      
+      
+            <div class="boite pleine">
+        <h2 class="titre-boite">Méditations : livres, jours et thèmes</h2>
+        <h3 class="sous-titre">Livres les plus méditées</h3>
+        <p class="aide">Les livres qui reviennent le plus dans tes méditations.</p>
+        <div class="barres-h" id="ch-livres"></div>
+      
+        <h3 class="sous-titre">Jours où tu médites</h3>
+        <p class="aide">Les jours de la semaine où tu valides une méditation.</p>
+        <div class="barres-h" id="ch-jours"></div>
+      
+        <h3 class="sous-titre">Thèmes de tes réflexions</h3>
+        <p class="aide">Les tags qui reviennent dans ton journal.</p>
+        <div class="barres-h" id="ch-tags"></div>
+      
+      </div>
+
+      
+      
+      <div class="boite pleine">
+        <h2 class="titre-boite">Gratitude et réflexions par mois</h2>
+        <p class="aide">Le nombre d’entrées des six derniers mois.</p>
+        <div class="graphique" id="ch-mois"></div>
+      </div>
+    </div>
+  </section>
+<section id="vue-reglages" hidden>
+    <div class="boites">
+      <div class="boite pleine">
+        <h2 class="titre-boite">Mes objectifs</h2>
+        <p class="aide">Une journée incomplète ne retire rien : tu reprends simplement le lendemain.</p>
+        <div class="meta-form">
+          <div class="champ">
+            <label class="champ-label" for="obj-meds">Méditations par jour</label>
+            <input type="number" id="obj-meds" min="0" step="1">
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="obj-chap">Chapitres par jour</label>
+            <input type="number" id="obj-chap" min="0" step="1">
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="obj-ens">Enseignements par semaine</label>
+            <input type="number" id="obj-ens" min="0" step="1">
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="obj-sem-meds">Méditations par semaine</label>
+            <input type="number" id="obj-sem-meds" min="0" step="1">
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="obj-sem-chap">Chapitres du plan par semaine</label>
+            <input type="number" id="obj-sem-chap" min="0" step="1">
+          </div>
+        </div>
+        <ul class="reussites" id="obj-etat"></ul>
+        <fieldset class="regles">
+          <legend class="champ-label">Une journée est complète si</legend>
+          <label><input type="checkbox" id="regle-med"> une méditation est validée</label>
+          <label><input type="checkbox" id="regle-lec"> une lecture est enregistrée</label>
+          <p class="aide">Au moins une des deux conditions reste cochée. Les objectifs ci-dessus restent indépendants de cette règle.</p>
+        </fieldset>
+      </div>
+      <div class="boite pleine">
+        <h2 class="titre-boite">Messages</h2>
+        <div class="rangee" id="notif-zone" hidden><p class="aide">Reçois les encouragements même quand l’application est en arrière-plan.</p><button type="button" class="bouton-texte" id="notif-bouton">Activer les messages</button></div>
+      </div>
       <div class="boite pleine">
         <h2 class="titre-boite">Sauvegarde</h2>
-        <p class="aide">Tes données sont dans ce navigateur, sur cet appareil. Exporte une sauvegarde de temps en temps.</p>
+        <p class="aide">Tes données sont dans ce navigateur, sur cet appareil : rien n’est envoyé ailleurs. Le stockage n’est pas chiffré : protège ton téléphone par un code. Exporte une sauvegarde de temps en temps.</p>
         <div class="action-ligne">
           <button type="button" class="bouton" id="exporter">Exporter mes données</button>
           <button type="button" class="bouton-texte" id="importer-bouton">Importer une sauvegarde</button>
@@ -212,9 +414,64 @@
       </div>
     </div>
   </section>
+<section id="vue-bilan" hidden>
+    <div class="boites">
+      <div class="boite pleine">
+        <h2 class="titre-boite">Bilan de la semaine</h2>
+        <p class="aide">Choisis un jour de la semaine à réfléchir. Les réponses sont enregistrées au fur et à mesure.</p>
+        <div class="champ">
+          <label class="champ-label" for="bs-jour">Un jour de la semaine</label>
+          <input type="date" id="bs-jour">
+        </div>
+        <div class="meta-form">
+          <div class="champ pleine"><label class="champ-label" for="bs-q1">Qu’ai-je appris cette semaine ?</label><textarea id="bs-q1"></textarea></div>
+          <div class="champ pleine"><label class="champ-label" for="bs-q2">Quel passage biblique m’a particulièrement marqué ?</label><textarea id="bs-q2"></textarea></div>
+          <div class="champ pleine"><label class="champ-label" for="bs-q3">Qu’est-ce que je souhaite mettre en pratique ?</label><textarea id="bs-q3"></textarea></div>
+          <div class="champ pleine"><label class="champ-label" for="bs-q4">Quels sujets de prière restent importants ?</label><textarea id="bs-q4"></textarea></div>
+          <div class="champ pleine"><label class="champ-label" for="bs-q5">Quels sujets de reconnaissance ai-je identifiés ?</label><textarea id="bs-q5"></textarea></div>
+          <div class="champ pleine"><label class="champ-label" for="bs-q6">Sur quel aspect de ma vie ai-je envie de progresser ?</label><textarea id="bs-q6"></textarea></div>
+        </div>
+        <p class="sous-titre">Bilans des semaines précédentes</p>
+        <div class="liste" id="bilan-sem-liste"></div>
+      </div>
 
-  <!-- Méditation -->
-  <section id="vue-meditation">
+      <div class="boite">
+        <h2 class="titre-boite">Bilan du mois</h2>
+        <div class="champ">
+          <label class="champ-label" for="bm-mois">Mois</label>
+          <input type="month" id="bm-mois">
+        </div>
+        <ul class="reussites" id="bm-stats"></ul>
+        <div class="champ">
+          <label class="champ-label" for="bm-libre">Espace libre</label>
+          <textarea id="bm-libre" style="min-height:8rem"></textarea>
+        </div>
+      </div>
+
+      <div class="boite">
+        <h2 class="titre-boite">Rétrospective de l’année</h2>
+        <div class="champ">
+          <label class="champ-label" for="ba-annee">Année</label>
+          <input type="number" id="ba-annee" min="2000" max="2100" step="1">
+        </div>
+        <p class="aide">Ces chiffres décrivent ce qui est enregistré. Ils ne mesurent ni la foi ni la maturité spirituelle.</p>
+        <ul class="reussites" id="ba-stats"></ul>
+        <p class="sous-titre">Passages les plus étudiés</p>
+        <ul class="reussites" id="ba-passages"></ul>
+        <p class="sous-titre">Thèmes récurrents</p>
+        <ul class="reussites" id="ba-themes"></ul>
+        <p class="sous-titre">Moments marquants (favoris)</p>
+        <ul class="reussites" id="ba-marquants"></ul>
+        <div class="champ">
+          <label class="champ-label" for="ba-libre">Réflexion de l’année</label>
+          <textarea id="ba-libre" style="min-height:8rem"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+<section id="vue-meditation">
     <p class="notice" id="edition" hidden>Tu modifies une méditation validée aujourd’hui. Les changements sont enregistrés automatiquement jusqu’à minuit.</p>
     <div class="boite">
       <div class="meta-form">
@@ -243,6 +500,32 @@
           <textarea id="priere" data-type="meditation" data-field="priere" placeholder="Ta prière…"></textarea>
         </div>
       </div>
+      <div class="meta-form">
+        <div class="champ">
+          <label class="champ-label" for="med-titre">Titre personnel (facultatif)</label>
+          <input type="text" id="med-titre" data-type="meditation" data-field="titre" placeholder="Un titre pour cette méditation">
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="med-livre">Livre biblique</label>
+          <select id="med-livre" data-type="meditation" data-field="livre"></select>
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="med-chapitre">Chapitre</label>
+          <input type="number" id="med-chapitre" data-type="meditation" data-field="chapitre" min="1" step="1">
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="med-versets">Versets</label>
+          <input type="text" id="med-versets" data-type="meditation" data-field="versets" placeholder="Ex. 1-5, 8">
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="med-tags">Tags ou thèmes</label>
+          <input type="text" id="med-tags" data-type="meditation" data-field="tags" placeholder="Ex. foi, prière">
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="med-date">Date de la méditation</label>
+          <input type="date" id="med-date" data-type="meditation" data-field="date">
+        </div>
+      </div>
       <div class="action-ligne">
         <button type="button" class="bouton" id="valider">Valider cette méditation</button>
         <p class="msg" id="valider-msg" aria-live="polite"></p>
@@ -255,17 +538,18 @@
     </div>
   </section>
 
-  <!-- Lecture -->
-  <section id="vue-lecture" hidden>
-    <div class="boite">
+  <div id="zone-parole" hidden>
+    <nav class="sous" aria-label="Parole">
+      <button class="onglet" type="button" role="tab" aria-selected="true" data-cible="lecture">Lecture</button>
+      <button class="onglet" type="button" role="tab" aria-selected="false" data-cible="marques" tabindex="-1">Versets marqués</button>
+      <button class="onglet" type="button" role="tab" aria-selected="false" data-cible="enseignement" tabindex="-1">Enseignements</button>
+    </nav>
+<section id="vue-lecture" hidden>
+    <div class="boite fixe">
       <div class="meta-form">
         <div class="champ">
           <label class="champ-label" for="livre">Livre</label>
           <input type="text" id="livre" data-type="lecture" data-field="livre" placeholder="Ex. Romains">
-        </div>
-        <div class="champ">
-          <label class="champ-label" for="nbre-chapitre">Nbre de chapitre</label>
-          <input type="number" id="nbre-chapitre" data-type="lecture" data-field="nbreChapitre" min="0" step="1" placeholder="0">
         </div>
         <div class="champ pleine">
           <label class="champ-label" for="resume">Résumé</label>
@@ -273,39 +557,39 @@
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- Enseignement écouté -->
-  <section id="vue-enseignement" hidden>
-    <div class="boite">
+    <div class="boite" style="margin-top:1rem">
+      <button type="button" class="titre-boite titre-bouton" id="plan-bouton" aria-expanded="false" aria-controls="plan-contenu">Plan de lecture biblique</button>
+      <div class="contenu-boite" id="plan-contenu">
+      <div class="barre"><span id="plan-barre"></span></div>
+      <p class="msg" id="plan-global"></p>
+      <p class="aide" id="plan-reprendre"></p>
       <div class="meta-form">
         <div class="champ">
-          <label class="champ-label" for="theme">Thème</label>
-          <input type="text" id="theme" data-type="enseignement" data-field="theme" placeholder="Ex. La foi">
+          <label class="champ-label" for="plan-livre">Livre</label>
+          <select id="plan-livre"></select>
         </div>
         <div class="champ">
-          <label class="champ-label" for="predicateur">Prédicateur</label>
-          <input type="text" id="predicateur" data-type="enseignement" data-field="predicateur" placeholder="Nom du prédicateur">
+          <label class="champ-label" for="plan-chap">Chapitres lus</label>
+          <input type="text" id="plan-chap" placeholder="Ex. 1-5, 7">
         </div>
-        <div class="champ pleine">
-          <label class="champ-label" for="resume-ens">Résumé</label>
-          <textarea id="resume-ens" data-type="enseignement" data-field="resume" placeholder="Résume ce que tu as écouté…" style="min-height:10rem"></textarea>
-        </div>
+      </div>
+      <div class="action-ligne">
+        <button type="button" class="bouton" id="plan-ajouter">Marquer comme lus</button>
+        <p class="msg" id="plan-msg" aria-live="polite"></p>
+      </div>
+      <div class="liste" id="plan-livres"></div>
+      </div>
+    </div>
+
+    <div class="boite" style="margin-top:1rem">
+      <button type="button" class="titre-boite titre-bouton" id="plan-hist-titre" aria-expanded="false" aria-controls="plan-hist-contenu">Historique des lectures par chapitre</button>
+      <div class="contenu-boite" id="plan-hist-contenu">
+      <div class="liste" id="plan-liste"></div>
       </div>
     </div>
   </section>
-
-  <!-- Historique -->
-  <section id="vue-historique" hidden>
-    <div class="recherche">
-      <label class="champ-label" for="hist-recherche">Rechercher dans l’historique</label>
-      <input type="search" id="hist-recherche" placeholder="Un mot, un livre…">
-    </div>
-    <div class="boites" id="historique-liste"></div>
-  </section>
-
-  <!-- Versets marqués -->
-  <section id="vue-marques" hidden>
+<section id="vue-marques" hidden>
     <div class="boite">
       <h2 class="titre-boite">Écrire un verset marqué</h2>
       <div class="champ">
@@ -315,6 +599,16 @@
       <div class="champ">
         <label class="champ-label" for="mq-note">Ce qu’il m’a dit</label>
         <textarea id="mq-note" placeholder="Pourquoi il t’a marqué…"></textarea>
+      </div>
+      <div class="meta-form">
+        <div class="champ">
+          <label class="champ-label" for="mq-ref">Référence biblique</label>
+          <input type="text" id="mq-ref" placeholder="Ex. Romains 8:28">
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="mq-theme">Thème</label>
+          <input type="text" id="mq-theme" placeholder="Ex. espérance">
+        </div>
       </div>
       <div class="action-ligne">
         <button type="button" class="bouton" id="mq-ajouter">Ajouter</button>
@@ -331,8 +625,196 @@
       <div class="liste" id="mq-liste"></div>
     </div>
   </section>
+<section id="vue-enseignement" hidden>
+    <div class="boite">
+      <div class="meta-form">
+        <div class="champ">
+          <label class="champ-label" for="theme">Thème</label>
+          <input type="text" id="theme" data-type="enseignement" data-field="theme" placeholder="Ex. La foi">
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="predicateur">Prédicateur</label>
+          <input type="text" id="predicateur" data-type="enseignement" data-field="predicateur" placeholder="Nom du prédicateur">
+        </div>
+        <div class="champ pleine">
+          <label class="champ-label" for="resume-ens">Résumé</label>
+          <textarea id="resume-ens" data-type="enseignement" data-field="resume" placeholder="Résume ce que tu as écouté…" style="min-height:10rem"></textarea>
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="ens-ecoute">Date d’écoute</label>
+          <input type="date" id="ens-ecoute" data-type="enseignement" data-field="ecoute">
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="ens-eglise">Église ou source (facultatif)</label>
+          <input type="text" id="ens-eglise" data-type="enseignement" data-field="eglise">
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="ens-reference">Référence biblique</label>
+          <input type="text" id="ens-reference" data-type="enseignement" data-field="reference" placeholder="Ex. Jacques 1:2-4">
+        </div>
+        <div class="champ">
+          <label class="champ-label" for="ens-tags">Tags thématiques</label>
+          <input type="text" id="ens-tags" data-type="enseignement" data-field="tags">
+        </div>
+        <div class="champ pleine">
+          <label class="champ-label" for="ens-points">Principaux points à retenir</label>
+          <textarea id="ens-points" data-type="enseignement" data-field="points"></textarea>
+        </div>
+        <div class="champ pleine">
+          <label class="champ-label" for="ens-appris">Ce que j’ai appris</label>
+          <textarea id="ens-appris" data-type="enseignement" data-field="appris"></textarea>
+        </div>
+        <div class="champ pleine">
+          <label class="champ-label" for="ens-pratique">Ce que je souhaite mettre en pratique</label>
+          <textarea id="ens-pratique" data-type="enseignement" data-field="pratique"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+<section id="vue-prieres" hidden>
+    <div class="boites">
+      <div class="boite pleine">
+        <h2 class="titre-boite">Nouvelle prière</h2>
+        <div class="meta-form">
+          <div class="champ">
+            <label class="champ-label" for="pr-titre">Sujet de prière</label>
+            <input type="text" id="pr-titre" placeholder="Ex. Ma famille">
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="pr-categorie">Catégorie</label>
+            <select id="pr-categorie"></select>
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="pr-personne">Personne concernée (facultatif)</label>
+            <input type="text" id="pr-personne">
+          </div>
+          <div class="champ pleine">
+            <label class="champ-label" for="pr-description">Description</label>
+            <textarea id="pr-description"></textarea>
+          </div>
+          <div class="champ pleine">
+            <label class="champ-label" for="pr-notes">Notes personnelles</label>
+            <textarea id="pr-notes"></textarea>
+          </div>
+        </div>
+        <div class="action-ligne">
+          <button type="button" class="bouton" id="pr-ajouter">Ajouter la prière</button>
+          <p class="msg" id="pr-msg" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="boite pleine">
+        <button type="button" class="titre-boite titre-bouton" id="pr-titre-liste" aria-expanded="false" aria-controls="pr-contenu">Mes prières (0)</button>
+        <div class="contenu-boite" id="pr-contenu">
+        <div class="meta-form">
+          <div class="champ">
+            <label class="champ-label" for="pr-recherche">Rechercher</label>
+            <input type="search" id="pr-recherche" placeholder="Un mot, une personne…">
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="pr-filtre">Statut</label>
+            <select id="pr-filtre"></select>
+          </div>
+        </div>
+        <div class="liste" id="pr-liste"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="zone-journal" hidden>
+    <nav class="sous" aria-label="Journal">
+      <button class="onglet" type="button" role="tab" aria-selected="true" data-cible="journal">Gratitude et réflexions</button>
+      <button class="onglet" type="button" role="tab" aria-selected="false" data-cible="historique" tabindex="-1">Historique</button>
+    </nav>
+<section id="vue-journal" hidden>
+    <div class="recherche">
+      <label class="champ-label" for="jr-recherche">Rechercher dans le journal</label>
+      <input type="search" id="jr-recherche" placeholder="Un mot, un tag…">
+    </div>
+    <div class="boites">
+      <div class="boite">
+        <h2 class="titre-boite">Gratitude</h2>
+        <div class="meta-form">
+          <div class="champ">
+            <label class="champ-label" for="gr-sujet">Sujet de reconnaissance</label>
+            <input type="text" id="gr-sujet">
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="gr-date">Date</label>
+            <input type="date" id="gr-date">
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="gr-categorie">Catégorie (facultatif)</label>
+            <input type="text" id="gr-categorie">
+          </div>
+          <div class="champ pleine">
+            <label class="champ-label" for="gr-description">Description (facultatif)</label>
+            <textarea id="gr-description"></textarea>
+          </div>
+        </div>
+        <div class="action-ligne">
+          <button type="button" class="bouton" id="gr-ajouter">Ajouter</button>
+          <p class="msg" id="gr-msg" aria-live="polite"></p>
+        </div>
+        <div class="liste" id="gr-liste"></div>
+      </div>
+
+      <div class="boite">
+        <button type="button" class="titre-boite titre-bouton" id="jv-titre-bouton" aria-expanded="false" aria-controls="jv-contenu">Journal de vie spirituelle</button>
+        <div class="contenu-boite" id="jv-contenu">
+        <div class="meta-form">
+          <div class="champ">
+            <label class="champ-label" for="jv-titre">Titre</label>
+            <input type="text" id="jv-titre">
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="jv-date">Date</label>
+            <input type="date" id="jv-date">
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="jv-categorie">Catégorie</label>
+            <select id="jv-categorie"></select>
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="jv-tags">Tags (séparés par des virgules)</label>
+            <input type="text" id="jv-tags">
+          </div>
+          <div class="champ pleine">
+            <label class="champ-label" for="jv-texte">Texte</label>
+            <textarea id="jv-texte" style="min-height:8rem"></textarea>
+          </div>
+        </div>
+        <div class="action-ligne">
+          <button type="button" class="bouton" id="jv-ajouter">Ajouter</button>
+          <p class="msg" id="jv-msg" aria-live="polite"></p>
+        </div>
+        <div class="liste" id="jv-liste"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+<section id="vue-historique" hidden>
+    <div class="recherche">
+      <label class="champ-label" for="hist-recherche">Rechercher dans l’historique</label>
+      <input type="search" id="hist-recherche" placeholder="Un mot, un livre…">
+      <label class="champ-label" for="hist-periode" style="margin-top:.6rem">Période</label>
+      <select id="hist-periode">
+        <option value="tout">Tout</option>
+        <option value="7">7 derniers jours</option>
+        <option value="30">30 derniers jours</option>
+      </select>
+      <label class="champ-label" for="hist-livre" style="margin-top:.6rem">Livre biblique (méditations)</label>
+      <select id="hist-livre"></select>
+    </div>
+    <div class="boites" id="historique-liste"></div>
+  </section>
+  </div>
 
   <p class="etat" id="status" aria-live="polite"></p>
+  <div class="message" id="message" role="status" aria-live="polite" hidden></div>
 </div>
 
 <script>
@@ -343,11 +825,19 @@
     var BK_KEY = 'transformation-derniere-sauvegarde';
     var TAB_KEY = 'transformation-onglet';
     var MEDS = ['verset', 'observation', 'commentaire', 'rhema', 'action', 'priere'];
-    var LECS = ['livre', 'nbreChapitre', 'resume'];
+    var LECS = ['livre', 'resume'];
     var MED_FIELDS = [['observation', 'Observation'], ['commentaire', 'Commentaire'], ['rhema', 'Rhema'], ['action', 'Action'], ['priere', 'Ma prière']];
-    var LEC_FIELDS = [['livre', 'Livre'], ['nbreChapitre', 'Nbre de chapitre'], ['resume', 'Résumé']];
-    var VUES = ['kpi', 'meditation', 'lecture', 'historique', 'marques', 'enseignement'];
+    var LEC_FIELDS = [['livre', 'Livre'], ['resume', 'Résumé']];
+    var VUES = ['kpi', 'meditation', 'lecture', 'historique', 'marques', 'enseignement', 'prieres', 'journal', 'bilan', 'reglages'];
     var ENS_FIELDS = [['theme', 'Thème'], ['predicateur', 'Prédicateur'], ['resume', 'Résumé']];
+    var ENS_EXTRA = [['ecoute', 'Date d’écoute'], ['eglise', 'Église ou source'], ['reference', 'Référence biblique'], ['tags', 'Tags'], ['points', 'Points à retenir'], ['appris', 'Ce que j’ai appris'], ['pratique', 'Ce que je souhaite mettre en pratique']];
+    var MED_EXTRA = ['titre', 'livre', 'chapitre', 'versets', 'tags', 'date'];
+    var PR_STATUTS = [['en_cours', 'En cours'], ['en_attente', 'En attente'], ['exauce', 'Exaucé'], ['cloture', 'Clôturé']];
+    var PR_CATS = ['Personnelle', 'Famille', 'Église', 'Travail', 'Autre'];
+    var JV_CATS = ['Réflexion', 'Expérience marquante', 'Difficulté traversée', 'Prise de conscience', 'Décision personnelle', 'Événement important'];
+    var SPI_KEY = 'transformation-spirituel';
+    var spi = { priere: [], gratitude: [], journal: [] };
+    var prQuery = '', prFiltre = 'tous', jrQuery = '', histLivre = '';
 
     var journal = {};        // journal[jour] = { meditations: [...], brouillon: {...}, lecture: {...} }
     var marquants = [];      // versets écrits pendant la lecture
@@ -357,7 +847,18 @@
     var ouvert = {};         // élément ouvert par liste (clé -> id)
     var histQuery = '';
     var histType = null;     // catégorie ouverte dans l'historique : 'med', 'lec', 'ens' ou null (choix)
+    var histPeriode = 'tout';
     var mqQuery = '';
+
+    // Plan de lecture biblique : 66 livres et leur nombre de chapitres
+    var BOOKS = [['Genèse',50],['Exode',40],['Lévitique',27],['Nombres',36],['Deutéronome',34],['Josué',24],['Juges',21],['Ruth',4],['1 Samuel',31],['2 Samuel',24],['1 Rois',22],['2 Rois',25],['1 Chroniques',29],['2 Chroniques',36],['Esdras',10],['Néhémie',13],['Esther',10],['Job',42],['Psaumes',150],['Proverbes',31],['Ecclésiaste',12],['Cantique des cantiques',8],['Ésaïe',66],['Jérémie',52],['Lamentations',5],['Ézéchiel',48],['Daniel',12],['Osée',14],['Joël',3],['Amos',9],['Abdias',1],['Jonas',4],['Michée',7],['Nahum',3],['Habacuc',3],['Sophonie',3],['Aggée',2],['Zacharie',14],['Malachie',4],['Matthieu',28],['Marc',16],['Luc',24],['Jean',21],['Actes',28],['Romains',16],['1 Corinthiens',16],['2 Corinthiens',13],['Galates',6],['Éphésiens',6],['Philippiens',4],['Colossiens',4],['1 Thessaloniciens',5],['2 Thessaloniciens',3],['1 Timothée',6],['2 Timothée',4],['Tite',3],['Philémon',1],['Hébreux',13],['Jacques',5],['1 Pierre',5],['2 Pierre',3],['1 Jean',5],['2 Jean',1],['3 Jean',1],['Jude',1],['Apocalypse',22]];
+    var TOTAL_CHAP = BOOKS.reduce(function (s, b) { return s + b[1]; }, 0);
+    var PLAN_KEY = 'transformation-plan';
+    var OBJ_KEY = 'transformation-objectifs';
+    var plan = { entrees: [] };          // { id, livre (index dans BOOKS), chapitres: [n], date }
+    var objectifs = { meds: 1, chap: 1, ens: 3 };
+    var REGLES_KEY = 'transformation-regles';
+    var regles = { med: true, lec: true };   // règle d'une journée complète, réglable
     var timer = null;
     var autoHandle = null;
 
@@ -402,15 +903,23 @@
       return p ? t + ' · ' + p : t;
     }
     function medOk(k) { return validMeds(k).length > 0; }
-    function lecOk(k) { return lecCount(k) > 0; }
-    function fullOk(k) { return medOk(k) && lecOk(k); }
+    function lecOk(k) { return lecCount(k) > 0 || planDuJour(k) > 0; }
+    function fullOk(k) {
+      if (!regles.med && !regles.lec) return false;
+      return (!regles.med || medOk(k)) && (!regles.lec || lecOk(k));
+    }
     function allDays() {
-      return Object.keys(journal).filter(function (k) { return medOk(k) || lecOk(k); }).sort();
+      // Un jour peut n'exister que dans le plan (chapitre lu sans méditation) : on le compte aussi
+      var cles = Object.keys(journal).concat(plan.entrees.map(function (e) { return e.date; }));
+      var vus = {};
+      return cles.filter(function (k) {
+        if (vus[k]) return false;
+        vus[k] = true;
+        return medOk(k) || lecOk(k);
+      }).sort();
     }
     function lecTitre(k) {
-      var livre = lecRaw(k, 'livre').trim() || 'Lecture';
-      var n = parseInt(lecRaw(k, 'nbreChapitre'), 10);
-      return (!isNaN(n) && n > 0) ? livre + ' · ' + n + ' chapitre' + (n > 1 ? 's' : '') : livre;
+      return lecRaw(k, 'livre').trim() || 'Lecture';
     }
     function etiquetteJour(k) {
       return longDate(k) + (k === todayKey() ? ' · aujourd’hui' : ' · verrouillé');
@@ -425,6 +934,7 @@
         $('status').textContent = 'Sauvegarde locale indisponible';
       }
       ecrireAuto();
+      annoncerProgres();
     }
     function saveMq() {
       try { localStorage.setItem(MQ_KEY, JSON.stringify(marquants)); } catch (e) {}
@@ -432,7 +942,10 @@
     }
     function load() {
       try { journal = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }
-      catch (err) { journal = {}; }
+      catch (err) {
+        journal = {};
+        try { localStorage.setItem(KEY + '-illisible-' + Date.now(), localStorage.getItem(KEY) || ''); } catch (e) {}
+      }
       Object.keys(journal).forEach(function (k) {
         var e = journal[k];
         if (!e || typeof e !== 'object') { delete journal[k]; return; }
@@ -449,6 +962,7 @@
         if (!e.lecture || typeof e.lecture !== 'object') e.lecture = {};
         if (!e.enseignement || typeof e.enseignement !== 'object') e.enseignement = {};
       });
+      try { localStorage.setItem(KEY, JSON.stringify(journal)); } catch (e) {}
       if (!Object.keys(journal).length) {
         try {
           var old = JSON.parse(localStorage.getItem(OLD) || 'null');
@@ -472,6 +986,16 @@
     function fillMedForm() {
       var src = editId ? findMed(currentDay, editId) : entry(currentDay).brouillon;
       MEDS.forEach(function (f) { fieldEl('meditation', f).value = src ? txt(src[f]) : ''; });
+      MED_EXTRA.forEach(function (f) {
+        var el = fieldEl('meditation', f);
+        if (f === 'date') {
+          el.value = (!editId && src && src.date) ? src.date : currentDay;
+          el.max = todayKey();
+          el.disabled = !!editId;
+          return;
+        }
+        el.value = src ? txt(src[f]) : '';
+      });
       $('edition').hidden = !editId;
       $('valider').textContent = editId ? 'Terminer la modification' : 'Valider cette méditation';
     }
@@ -479,7 +1003,7 @@
       LECS.forEach(function (f) { fieldEl('lecture', f).value = lecRaw(currentDay, f); });
     }
     function fillEnsForm() {
-      ENS_FIELDS.forEach(function (f) { fieldEl('enseignement', f[0]).value = ensRaw(currentDay, f[0]); });
+      ENS_FIELDS.concat(ENS_EXTRA).forEach(function (f) { fieldEl('enseignement', f[0]).value = ensRaw(currentDay, f[0]); });
     }
     document.querySelectorAll('[data-field]').forEach(function (el) {
       el.addEventListener('input', function () {
@@ -516,14 +1040,21 @@
         msg.textContent = 'Remplis au moins un champ avant de valider.';
         return;
       }
-      var o = { id: newId() };
-      MEDS.forEach(function (f) { o[f] = txt(b[f]); });
-      entry(currentDay).meditations.push(o);
+      var dest = txt(b.date) || currentDay;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dest) || dest > todayKey()) {
+        msg.textContent = 'La date doit être aujourd’hui ou un jour passé.';
+        return;
+      }
+      var o = { id: newId(), favori: false };
+      MEDS.concat(MED_EXTRA).forEach(function (f) { if (f !== 'date') o[f] = txt(b[f]); });
+      entry(dest).meditations.push(o);
       entry(currentDay).brouillon = {};
       fillMedForm();
       save();
       refreshAll();
-      msg.textContent = 'Méditation validée. Tu peux en commencer une autre.';
+      msg.textContent = dest === currentDay
+        ? 'Méditation validée. Tu peux en commencer une autre.'
+        : 'Méditation validée pour le ' + longDate(dest) + '.';
     });
 
     $('mq-ajouter').addEventListener('click', function () {
@@ -532,7 +1063,9 @@
         $('mq-msg').textContent = 'Écris le verset avant d’ajouter.';
         return;
       }
-      marquants.push({ id: newId(), verset: v, note: $('mq-note').value.trim(), date: todayKey() });
+      marquants.push({ id: newId(), verset: v, note: $('mq-note').value.trim(), date: todayKey(), reference: $('mq-ref').value.trim(), theme: $('mq-theme').value.trim(), favori: false });
+      $('mq-ref').value = '';
+      $('mq-theme').value = '';
       saveMq();
       $('mq-verset').value = '';
       $('mq-note').value = '';
@@ -544,7 +1077,7 @@
     $('mq-recherche').addEventListener('input', function (e) { mqQuery = norm(e.target.value.trim()); renderMqListe(); });
 
     // Liste : seul le titre est affiché ; un clic isole l'élément et masque les autres
-    var CLES_VUE = { medJour: 'meditation', histMed: 'historique', histLec: 'historique', histEns: 'historique', mqEcrits: 'marques' };
+    var CLES_VUE = { bilanSem: 'bilan', priere: 'prieres', grat: 'journal', jrnl: 'journal', histMq: 'historique', medJour: 'meditation', histMed: 'historique', histLec: 'historique', histEns: 'historique', mqEcrits: 'marques', planEntrees: 'lecture' };
     function majFocus() {
       VUES.forEach(function (v) {
         var ouvertDansVue = Object.keys(CLES_VUE).some(function (c) { return CLES_VUE[c] === v && ouvert[c] != null; });
@@ -563,6 +1096,7 @@
         boiteParent.classList.remove('ouverte');
         if (id != null) boiteParent.classList.add('ouverte');
       }
+      if (typeof renderRepliables === 'function') renderRepliables();
       items.forEach(function (it) {
         if (id != null && id !== it.id) return;
         var bloc = make('div', 'element');
@@ -654,15 +1188,34 @@
         bloc.appendChild(rangee);
       };
     }
+    function livreNom(i) { return (i === '' || i == null || !BOOKS[+i]) ? '' : BOOKS[+i][0]; }
+    function refMed(m) {
+      var r = livreNom(m.livre);
+      if (r && txt(m.chapitre).trim()) r += ' ' + txt(m.chapitre).trim();
+      if (r && txt(m.versets).trim()) r += ':' + txt(m.versets).trim();
+      return r;
+    }
+    function dateLabel(d) { return /^\d{4}-\d{2}-\d{2}$/.test(txt(d)) ? longDate(d) : ''; }
+    function corpsMedPlus(m, k, modifiable) {
+      var base = corpsMed(m, k, modifiable);
+      return function (bloc) {
+        base(bloc);
+        var fav = make('button', 'bouton-texte' + (m.favori ? ' marque' : ''), m.favori ? '★ Retirer des favoris' : '☆ Ajouter aux favoris');
+        fav.type = 'button';
+        fav.addEventListener('click', function () { m.favori = !m.favori; save(); refreshAll(); });
+        bloc.appendChild(fav);
+      };
+    }
     function itemMed(m, k, modifiable) {
       var verset = txt(m.verset).trim();
+      var ref = refMed(m);
       return {
         id: m.id,
-        titre: firstLine(verset) || 'Verset non renseigné',
-        entete: verset || 'Verset non renseigné',
+        titre: (m.favori ? '★ ' : '') + (txt(m.titre).trim() || firstLine(verset) || 'Verset non renseigné'),
+        entete: (ref ? ref + ' · ' : '') + (verset || 'Verset non renseigné'),
         date: etiquetteJour(k),
-        recherche: MEDS.map(function (f) { return txt(m[f]); }).join(' '),
-        corps: corpsMed(m, k, modifiable)
+        recherche: MEDS.concat(MED_EXTRA).map(function (f) { return f === 'livre' ? livreNom(m.livre) : txt(m[f]); }).join(' '),
+        corps: corpsMedPlus(m, k, modifiable)
       };
     }
     function renderMedList() {
@@ -706,12 +1259,29 @@
         bloc.appendChild(rangee);
       };
     }
+    function corpsMqPlus(x) {
+      var base = corpsMq(x);
+      return function (bloc) {
+        base(bloc);
+        var r = make('input', null, null);
+        r.type = 'text'; r.value = txt(x.reference); r.placeholder = 'Référence (ex. Romains 8:28)'; r.setAttribute('aria-label', 'Référence');
+        var t = make('input', null, null);
+        t.type = 'text'; t.value = txt(x.theme); t.placeholder = 'Thème'; t.setAttribute('aria-label', 'Thème');
+        var rg = make('div', 'rangee');
+        var sv = make('button', 'bouton-texte', 'Enregistrer référence et thème'); sv.type = 'button';
+        sv.addEventListener('click', function () { x.reference = r.value.trim(); x.theme = t.value.trim(); saveMq(); refreshAll(); });
+        var fav = make('button', 'bouton-texte' + (x.favori ? ' marque' : ''), x.favori ? '★ Retirer des favoris' : '☆ Ajouter aux favoris'); fav.type = 'button';
+        fav.addEventListener('click', function () { x.favori = !x.favori; saveMq(); refreshAll(); });
+        rg.appendChild(sv); rg.appendChild(fav);
+        bloc.appendChild(r); bloc.appendChild(t); bloc.appendChild(rg);
+      };
+    }
     function renderMqListe() {
       var box = $('mq-liste');
       box.textContent = '';
       $('mq-titre').textContent = 'Mes versets marqués (' + marquants.length + ')';
       var items = marquants.slice().reverse().filter(function (x) {
-        return contient(txt(x.verset) + ' ' + txt(x.note), mqQuery);
+        return contient(txt(x.verset) + ' ' + txt(x.note) + ' ' + txt(x.reference) + ' ' + txt(x.theme), mqQuery);
       });
       listeIsolee(box, 'mqEcrits', items.map(function (x) {
         return {
@@ -719,10 +1289,768 @@
           titre: firstLine(x.verset) || 'Verset non renseigné',
           entete: x.verset,
           date: longDate(x.date),
-          corps: corpsMq(x)
+          corps: corpsMqPlus(x)
         };
       }), renderMqListe);
       majFocus();
+    }
+
+    // Bilans : hebdomadaire, mensuel, annuel (clé dédiée)
+    var BS_KEY = 'transformation-bilans';
+    var bilans = { hebdo: {}, mensuel: {}, annuel: {} };
+    var BS_Q = [['q1', 'Qu’ai-je appris cette semaine ?'], ['q2', 'Quel passage biblique m’a particulièrement marqué ?'], ['q3', 'Qu’est-ce que je souhaite mettre en pratique ?'], ['q4', 'Quels sujets de prière restent importants ?'], ['q5', 'Quels sujets de reconnaissance ai-je identifiés ?'], ['q6', 'Sur quel aspect de ma vie ai-je envie de progresser ?']];
+    function loadBilans() {
+      try { bilans = JSON.parse(localStorage.getItem(BS_KEY) || 'null') || {}; } catch (e) { bilans = {}; }
+      ['hebdo', 'mensuel', 'annuel'].forEach(function (c) { if (!bilans[c] || typeof bilans[c] !== 'object') bilans[c] = {}; });
+    }
+    function saveBilans() {
+      try { localStorage.setItem(BS_KEY, JSON.stringify(bilans)); } catch (e) {}
+      ecrireAuto();
+    }
+    function lundiDe(k) {
+      var d = parseKey(k);
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      return keyOf(d);
+    }
+    // Jours du début à la fin (inclus), sans dépasser aujourd'hui
+    function joursPeriode(debut, fin) {
+      var out = [], k = debut, limite = fin < todayKey() ? fin : todayKey();
+      while (k <= limite) { out.push(k); k = addDays(k, 1); }
+      return out;
+    }
+    function statsJours(jours) {
+      var set = {};
+      jours.forEach(function (k) { set[k] = true; });
+      var inP = function (k) { return !!set[k]; };
+      var st = { jours: jours.length, jAct: 0, jPlus: 0, jMed: 0, jLec: 0, jEns: 0, medTot: 0, objAtt: 0 };
+      jours.forEach(function (k) {
+        var nm = validMeds(k).length;
+        var lec = lecOk(k) || planDuJour(k) > 0;
+        var en = ensOk(k);
+        var n = (nm > 0 ? 1 : 0) + (lec ? 1 : 0) + (en ? 1 : 0);
+        if (n >= 1) st.jAct++;
+        if (n >= 2) st.jPlus++;
+        if (nm > 0) st.jMed++;
+        if (lec) st.jLec++;
+        if (en) st.jEns++;
+        st.medTot += nm;
+        if (objectifs.meds > 0 && nm >= objectifs.meds) st.objAtt++;
+      });
+      st.chap = plan.entrees.filter(function (e) { return inP(txt(e.date)); })
+                  .reduce(function (s, e) { return s + e.chapitres.length; }, 0);
+      st.prieres = spi.priere.filter(function (x) { return inP(txt(x.cree)); }).length;
+      st.temoins = spi.priere.filter(function (x) { return x.temoignage && inP(txt(x.temoignage.date)); }).length;
+      st.grat = spi.gratitude.filter(function (x) { return inP(txt(x.date)); }).length;
+      st.refl = spi.journal.filter(function (x) { return inP(txt(x.date)); }).length;
+      st.inP = inP;
+      return st;
+    }
+    function lignesStats(st) {
+      var out = [
+        'Méditations validées : ' + st.medTot + ' (jours avec méditation : ' + st.jMed + ' sur ' + st.jours + ' jours écoulés)',
+        'Jours avec au moins une activité : ' + st.jAct + ' sur ' + st.jours,
+        'Jours où plusieurs activités ont été réalisées : ' + st.jPlus,
+        'Lecture : ' + st.chap + ' chapitre(s) du plan, sur ' + st.jLec + ' jour(s)',
+        'Enseignements consignés : ' + st.jEns + ' jour(s)',
+        'Prières ajoutées : ' + st.prieres + ' · témoignages : ' + st.temoins,
+        'Sujets de gratitude : ' + st.grat + ' · entrées du journal : ' + st.refl
+      ];
+      out.splice(1, 0, objectifs.meds > 0
+        ? 'Objectif quotidien de méditation atteint : ' + st.objAtt + ' jour(s) (objectif : ' + objectifs.meds + ')'
+        : 'Aucun objectif quotidien de méditation défini.');
+      return out;
+    }
+    function topN(c, n) {
+      return Object.keys(c).map(function (k) { return [k, c[k]]; })
+        .sort(function (a, b) { return b[1] - a[1]; }).slice(0, n);
+    }
+    function themesDe(inP) {
+      var c = {};
+      function ajoute(str) {
+        txt(str).split(',').forEach(function (t) {
+          var n = norm(t).trim();
+          if (n) c[n] = (c[n] || 0) + 1;
+        });
+      }
+      Object.keys(journal).forEach(function (k) {
+        if (!inP(k)) return;
+        validMeds(k).forEach(function (m) { ajoute(m.tags); });
+        ajoute(ensRaw(k, 'tags'));
+      });
+      spi.journal.forEach(function (x) { if (inP(txt(x.date))) ajoute(x.tags); });
+      marquants.forEach(function (x) { if (inP(txt(x.date))) ajoute(x.theme); });
+      return c;
+    }
+    function passagesDe(inP) {
+      var c = {};
+      plan.entrees.forEach(function (e) {
+        if (!inP(txt(e.date))) return;
+        var n = BOOKS[e.livre][0];
+        c[n] = (c[n] || 0) + e.chapitres.length;
+      });
+      Object.keys(journal).forEach(function (k) {
+        if (!inP(k)) return;
+        validMeds(k).forEach(function (m) {
+          var l = livreNom(m.livre);
+          if (l) c[l] = (c[l] || 0) + 1;
+        });
+      });
+      return c;
+    }
+    function fillBilanSemaine() {
+      var mon = lundiDe($('bs-jour').value || todayKey());
+      var x = bilans.hebdo[mon] || {};
+      BS_Q.forEach(function (q) { $('bs-' + q[0]).value = txt(x[q[0]]); });
+    }
+    function fillBilanPeriodes() {
+      fillBilanSemaine();
+      $('bm-libre').value = txt((bilans.mensuel[$('bm-mois').value] || {}).libre);
+      $('ba-libre').value = txt((bilans.annuel[$('ba-annee').value] || {}).libre);
+    }
+    function renderBilan() {
+      var liste = $('bilan-sem-liste');
+      liste.textContent = '';
+      var items = Object.keys(bilans.hebdo).sort().reverse().map(function (mon) {
+        var x = bilans.hebdo[mon];
+        var titre = 'Semaine du ' + longDate(mon);
+        return {
+          id: mon,
+          titre: titre,
+          entete: titre,
+          date: '',
+          corps: corpsEditable(x, BS_Q.map(function (q) { return [q[0], q[1], 'area']; }),
+            function (v) {
+              BS_Q.forEach(function (q) { x[q[0]] = v[q[0]]; });
+              saveBilans();
+              refreshAll();
+            },
+            function () {
+              delete bilans.hebdo[mon];
+              if (ouvert.bilanSem === mon) ouvert.bilanSem = null;
+              saveBilans();
+              refreshAll();
+            })
+        };
+      });
+      listeIsolee(liste, 'bilanSem', items, renderBilan);
+
+      var ym = $('bm-mois').value;
+      var sm = statsJours(joursPeriode(ym + '-01', ym + '-31'));
+      var ulm = $('bm-stats');
+      ulm.textContent = '';
+      lignesStats(sm).forEach(function (t) { ulm.appendChild(make('li', null, t)); });
+
+      var an = $('ba-annee').value;
+      var sa = statsJours(joursPeriode(an + '-01-01', an + '-12-31'));
+      var ula = $('ba-stats');
+      ula.textContent = '';
+      lignesStats(sa).forEach(function (t) { ula.appendChild(make('li', null, t)); });
+      var ulp = $('ba-passages'), ult = $('ba-themes'), ulk = $('ba-marquants');
+      [ulp, ult, ulk].forEach(function (u) { u.textContent = ''; });
+      topN(passagesDe(sa.inP), 5).forEach(function (t) { ulp.appendChild(make('li', null, t[0] + ' (' + t[1] + ')')); });
+      topN(themesDe(sa.inP), 5).forEach(function (t) { ult.appendChild(make('li', null, t[0] + ' (' + t[1] + ')')); });
+      var fav = [];
+      marquants.forEach(function (x) { if (x.favori && sa.inP(txt(x.date))) fav.push(firstLine(x.verset)); });
+      Object.keys(journal).forEach(function (k) {
+        if (!sa.inP(k)) return;
+        validMeds(k).forEach(function (m) { if (m.favori) fav.push(txt(m.titre).trim() || firstLine(m.verset)); });
+      });
+      if (!fav.length) ulk.appendChild(make('li', null, 'Aucun favori pour cette année.'));
+      fav.slice(0, 8).forEach(function (t) { ulk.appendChild(make('li', null, t)); });
+      if (!ulp.children.length) ulp.appendChild(make('li', null, 'Rien pour cette année.'));
+      if (!ult.children.length) ult.appendChild(make('li', null, 'Aucun thème noté.'));
+    }
+
+    // Vie spirituelle : prières, gratitude, journal (données séparées, clé dédiée)
+    function loadSpi() {
+      try { spi = JSON.parse(localStorage.getItem(SPI_KEY) || 'null') || {}; } catch (e) { spi = {}; }
+      ['priere', 'gratitude', 'journal'].forEach(function (c) { if (!Array.isArray(spi[c])) spi[c] = []; });
+    }
+    function saveSpi() {
+      try { localStorage.setItem(SPI_KEY, JSON.stringify(spi)); } catch (e) {}
+      ecrireAuto();
+    }
+    function statutLib(s) {
+      var f = PR_STATUTS.filter(function (x) { return x[0] === s; })[0];
+      return f ? f[1] : txt(s);
+    }
+    function champEl(bloc, tag, type, libelle, valeur) {
+      var el = make(tag, null, null);
+      if (type) el.type = type;
+      el.value = txt(valeur);
+      el.setAttribute('aria-label', libelle);
+      if (tag === 'textarea') el.placeholder = libelle;
+      bloc.appendChild(el);
+      return el;
+    }
+    function corpsEditable(x, champs, sauver, supprimer) {
+      return function (bloc) {
+        var els = {};
+        champs.forEach(function (c) {
+          els[c[0]] = champEl(bloc, c[2] === 'area' ? 'textarea' : 'input', c[2] === 'area' ? null : c[2], c[1], x[c[0]]);
+        });
+        var rangee = make('div', 'rangee');
+        var b = make('button', 'bouton', 'Enregistrer'); b.type = 'button';
+        b.addEventListener('click', function () {
+          var vals = {};
+          champs.forEach(function (c) { vals[c[0]] = els[c[0]].value; });
+          sauver(vals);
+        });
+        rangee.appendChild(b);
+        rangee.appendChild(boutonSupprimer(supprimer));
+        bloc.appendChild(rangee);
+      };
+    }
+    function corpsPriere(x) {
+      return function (bloc) {
+        var fTitre = champEl(bloc, 'input', 'text', 'Sujet de prière', x.titre);
+        var fPers = champEl(bloc, 'input', 'text', 'Personne concernée', x.personne);
+        var fCat = make('select', null, null);
+        fCat.setAttribute('aria-label', 'Catégorie');
+        PR_CATS.forEach(function (c) { var o = make('option', null, c); o.value = c; fCat.appendChild(o); });
+        fCat.value = PR_CATS.indexOf(x.categorie) >= 0 ? x.categorie : 'Autre';
+        bloc.appendChild(fCat);
+        var fDesc = champEl(bloc, 'textarea', null, 'Description', x.description);
+        var fNotes = champEl(bloc, 'textarea', null, 'Notes personnelles', x.notes);
+        var fStat = make('select', null, null);
+        fStat.setAttribute('aria-label', 'Statut');
+        PR_STATUTS.forEach(function (s) { var o = make('option', null, s[1]); o.value = s[0]; fStat.appendChild(o); });
+        fStat.value = x.statut;
+        bloc.appendChild(fStat);
+        bloc.appendChild(make('p', 'champ-label', 'Témoignage (à remplir quand la prière est exaucée)'));
+        var t = x.temoignage || {};
+        var tDate = champEl(bloc, 'input', 'date', 'Date du témoignage', t.date);
+        var tDesc = champEl(bloc, 'textarea', null, 'Ce qui s’est passé', t.description);
+        var tRef = champEl(bloc, 'textarea', null, 'Réflexion personnelle', t.reflexion);
+        var hist = (x.historique || []).map(function (h) { return statutLib(h.statut) + ' (' + dateLabel(h.date) + ')'; });
+        bloc.appendChild(make('p', 'paragraphe', 'Historique des statuts : ' + hist.join(' → ')));
+        var rangee = make('div', 'rangee');
+        var enr = make('button', 'bouton', 'Enregistrer'); enr.type = 'button';
+        enr.addEventListener('click', function () {
+          var titre = fTitre.value.trim();
+          if (!titre) { $('pr-msg').textContent = 'Le sujet ne peut pas être vide.'; return; }
+          if (fStat.value !== x.statut) {
+            x.historique = (x.historique || []).concat([{ statut: fStat.value, date: todayKey() }]);
+          }
+          x.titre = titre;
+          x.personne = fPers.value.trim();
+          x.categorie = fCat.value;
+          x.description = fDesc.value;
+          x.notes = fNotes.value;
+          x.statut = fStat.value;
+          x.maj = todayKey();
+          if (tDesc.value.trim() || tRef.value.trim() || tDate.value) {
+            x.temoignage = { date: tDate.value || todayKey(), description: tDesc.value, reflexion: tRef.value };
+          }
+          saveSpi();
+          refreshAll();
+        });
+        rangee.appendChild(enr);
+        rangee.appendChild(boutonSupprimer(function () {
+          spi.priere = spi.priere.filter(function (p) { return p.id !== x.id; });
+          if (ouvert.priere === x.id) ouvert.priere = null;
+          saveSpi();
+          refreshAll();
+        }));
+        bloc.appendChild(rangee);
+      };
+    }
+    function renderPrieres() {
+      var box = $('pr-liste');
+      box.textContent = '';
+      var items = spi.priere.slice().reverse().filter(function (x) {
+        return (prFiltre === 'tous' || x.statut === prFiltre) &&
+          contient(txt(x.titre) + ' ' + txt(x.description) + ' ' + txt(x.notes) + ' ' + txt(x.personne), prQuery);
+      }).map(function (x) {
+        return {
+          id: x.id,
+          titre: firstLine(x.titre) || 'Sujet sans titre',
+          entete: txt(x.titre) || 'Sujet sans titre',
+          date: 'Mis à jour le ' + dateLabel(x.maj || x.cree) + ' · ' + statutLib(x.statut),
+          corps: corpsPriere(x)
+        };
+      });
+      $('pr-titre-liste').textContent = 'Mes prières (' + spi.priere.length + ')';
+      listeIsolee(box, 'priere', items, renderPrieres);
+      majFocus();
+    }
+    function parDateDesc(a, b) { return txt(a.date) < txt(b.date) ? 1 : txt(a.date) > txt(b.date) ? -1 : 0; }
+    function renderGratitude() {
+      var box = $('gr-liste');
+      box.textContent = '';
+      var items = spi.gratitude.filter(function (x) {
+        return contient(txt(x.sujet) + ' ' + txt(x.categorie) + ' ' + txt(x.description), jrQuery);
+      }).sort(parDateDesc).map(function (x) {
+        return {
+          id: x.id,
+          titre: firstLine(x.sujet) || 'Sans titre',
+          entete: txt(x.sujet) || 'Sans titre',
+          date: dateLabel(x.date),
+          corps: corpsEditable(x, [['sujet', 'Sujet de reconnaissance', 'text'], ['date', 'Date', 'date'], ['categorie', 'Catégorie', 'text'], ['description', 'Description', 'area']],
+            function (v) {
+              if (!v.sujet.trim()) { $('gr-msg').textContent = 'Le sujet ne peut pas être vide.'; return; }
+              x.sujet = v.sujet.trim(); x.date = v.date || x.date; x.categorie = v.categorie.trim(); x.description = v.description;
+              saveSpi(); refreshAll();
+            },
+            function () {
+              spi.gratitude = spi.gratitude.filter(function (g) { return g.id !== x.id; });
+              if (ouvert.grat === x.id) ouvert.grat = null;
+              saveSpi(); refreshAll();
+            })
+        };
+      });
+      listeIsolee(box, 'grat', items, renderGratitude);
+      majFocus();
+    }
+    function renderJournal() {
+      var box = $('jv-liste');
+      box.textContent = '';
+      var items = spi.journal.filter(function (x) {
+        return contient(txt(x.titre) + ' ' + txt(x.categorie) + ' ' + txt(x.tags) + ' ' + txt(x.texte), jrQuery);
+      }).sort(parDateDesc).map(function (x) {
+        return {
+          id: x.id,
+          titre: firstLine(x.titre) || firstLine(x.texte) || 'Sans titre',
+          entete: txt(x.titre) || 'Sans titre',
+          date: dateLabel(x.date) + (x.categorie ? ' · ' + x.categorie : ''),
+          corps: corpsEditable(x, [['titre', 'Titre', 'text'], ['date', 'Date', 'date'], ['categorie', 'Catégorie', 'text'], ['tags', 'Tags', 'text'], ['texte', 'Texte', 'area']],
+            function (v) {
+              x.titre = v.titre.trim(); x.date = v.date || x.date; x.categorie = v.categorie.trim(); x.tags = v.tags.trim(); x.texte = v.texte;
+              saveSpi(); refreshAll();
+            },
+            function () {
+              spi.journal = spi.journal.filter(function (j) { return j.id !== x.id; });
+              if (ouvert.jrnl === x.id) ouvert.jrnl = null;
+              saveSpi(); refreshAll();
+            })
+        };
+      });
+      listeIsolee(box, 'jrnl', items, renderJournal);
+      majFocus();
+    }
+    // Plan de lecture : fonctions
+    function loadPlan() {
+      try { plan = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null') || { entrees: [] }; }
+      catch (e) { plan = { entrees: [] }; }
+      if (!Array.isArray(plan.entrees)) plan.entrees = [];
+      // Doublons exacts (même livre, même jour, mêmes chapitres) : seule la première occurrence est gardée
+      var vus = {};
+      var avant = plan.entrees.length;
+      plan.entrees = plan.entrees.filter(function (e) {
+        var cle = e.livre + '|' + e.date + '|' + e.chapitres.join(',');
+        if (vus[cle]) {
+          vus[cle].relectures = (vus[cle].relectures || []).concat(e.relectures || []);
+          return false;
+        }
+        vus[cle] = e;
+        return true;
+      });
+      if (plan.entrees.length !== avant) { try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (e) {} }
+    }
+    function savePlan() {
+      try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (e) {}
+      ecrireAuto();
+    }
+    function loadObjectifs() {
+      try {
+        var o = JSON.parse(localStorage.getItem(OBJ_KEY) || 'null');
+        if (o && typeof o === 'object') objectifs = { meds: +o.meds || 0, chap: +o.chap || 0, ens: +o.ens || 0, semMeds: +o.semMeds || 0, semChap: +o.semChap || 0 };
+      } catch (e) {}
+      $('obj-meds').value = objectifs.meds;
+      $('obj-chap').value = objectifs.chap;
+      $('obj-ens').value = objectifs.ens;
+      $('obj-sem-meds').value = objectifs.semMeds;
+      $('obj-sem-chap').value = objectifs.semChap;
+    }
+    function loadRegles() {
+      try {
+        var r = JSON.parse(localStorage.getItem(REGLES_KEY) || 'null');
+        if (r && typeof r === 'object') regles = { med: r.med !== false, lec: r.lec !== false };
+      } catch (e) {}
+      if (!regles.med && !regles.lec) regles = { med: true, lec: true };
+      $('regle-med').checked = regles.med;
+      $('regle-lec').checked = regles.lec;
+    }
+    function saveRegles() {
+      try { localStorage.setItem(REGLES_KEY, JSON.stringify(regles)); } catch (e) {}
+      ecrireAuto();
+    }
+    function saveObjectifs() {
+      try { localStorage.setItem(OBJ_KEY, JSON.stringify(objectifs)); } catch (e) {}
+    }
+    function remplirLivres(sel, videLib) {
+      var o0 = make('option', null, videLib); o0.value = ''; sel.appendChild(o0);
+      BOOKS.forEach(function (b, i) { var o = make('option', null, b[0]); o.value = i; sel.appendChild(o); });
+    }
+    function fillSelect(sel, valeurs) {
+      valeurs.forEach(function (v) { var o = make('option', null, v); o.value = v; sel.appendChild(o); });
+    }
+    function loadPlanOptions() {
+      var sel = $('plan-livre');
+      BOOKS.forEach(function (b, i) {
+        var o = make('option', null, b[0] + ' (' + b[1] + ')');
+        o.value = i;
+        sel.appendChild(o);
+      });
+    }
+    // « 1-5, 7 » -> [1,2,3,4,5,7] ; null si rien de valable
+    function parseChap(texte, max) {
+      var out = [];
+      var ok = true;
+      txt(texte).split(',').forEach(function (part) {
+        var p = part.trim();
+        if (!p) return;
+        var m = p.match(/^(\d+)\s*-\s*(\d+)$/);
+        if (m) {
+          var a = +m[1], b = +m[2];
+          if (a > b) { var t = a; a = b; b = t; }
+          for (var i = a; i <= b; i++) out.push(i);
+        } else if (/^\d+$/.test(p)) {
+          out.push(+p);
+        } else {
+          ok = false;
+        }
+      });
+      out = out.filter(function (n, i, arr) { return n >= 1 && n <= max && arr.indexOf(n) === i; })
+               .sort(function (x, y) { return x - y; });
+      return (ok && out.length) ? out : null;
+    }
+    function resumeChap(arr) {
+      var s = [], i = 0;
+      while (i < arr.length) {
+        var j = i;
+        while (j + 1 < arr.length && arr[j + 1] === arr[j] + 1) j++;
+        s.push(arr[i] === arr[j] ? String(arr[i]) : arr[i] + '-' + arr[j]);
+        i = j + 1;
+      }
+      return s.join(', ');
+    }
+    function planFait() {
+      var fait = {};
+      plan.entrees.forEach(function (e) {
+        e.chapitres.forEach(function (c) { fait[e.livre + '-' + c] = true; });
+      });
+      return fait;
+    }
+    function planCompte(fait, idx) {
+      var n = 0;
+      for (var c = 1; c <= BOOKS[idx][1]; c++) if (fait[idx + '-' + c]) n++;
+      return n;
+    }
+    function planReprendre() {
+      if (!plan.entrees.length) return 'Commence par la Genèse, chapitre 1.';
+      var dern = plan.entrees[plan.entrees.length - 1];
+      var c = Math.max.apply(null, dern.chapitres);
+      var idx = dern.livre;
+      if (c < BOOKS[idx][1]) return 'Reprendre : ' + BOOKS[idx][0] + ', chapitre ' + (c + 1) + '.';
+      if (idx + 1 < BOOKS.length) return 'Reprendre : ' + BOOKS[idx + 1][0] + ', chapitre 1.';
+      return 'Plan terminé. Bravo !';
+    }
+    function renderPlan() {
+      var fait = planFait();
+      var n = Object.keys(fait).length;
+      var pct = Math.round(n / TOTAL_CHAP * 100);
+      $('plan-barre').style.width = pct + '%';
+      $('plan-global').textContent = n + ' chapitres sur ' + TOTAL_CHAP + ' lus (' + pct + ' %)';
+      $('plan-reprendre').textContent = planReprendre();
+      var box = $('plan-livres');
+      box.textContent = '';
+      BOOKS.forEach(function (b, idx) {
+        var c = planCompte(fait, idx);
+        if (!c) return;
+        var ligne = make('div', 'livre-ligne');
+        ligne.appendChild(make('span', null, b[0] + ' · ' + c + ' / ' + b[1]));
+        var barre = make('div', 'barre');
+        var fill = make('span', null);
+        fill.style.width = Math.round(c / b[1] * 100) + '%';
+        barre.appendChild(fill);
+        ligne.appendChild(barre);
+        box.appendChild(ligne);
+      });
+    }
+    function corpsPlan(e) {
+      return function (bloc) {
+        bloc.appendChild(make('p', 'paragraphe', 'Chapitres : ' + resumeChap(e.chapitres)));
+        if (e.relectures && e.relectures.length) {
+          var lignes = e.relectures.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; })
+            .map(function (r) { return 'ch. ' + r.chapitre + ' le ' + longDate(r.date); });
+          bloc.appendChild(make('p', 'paragraphe', 'Relu à nouveau : ' + lignes.join(' · ')));
+        }
+        var rangee = make('div', 'rangee');
+        rangee.appendChild(boutonSupprimer(function () {
+          plan.entrees = plan.entrees.filter(function (x) { return x.id !== e.id; });
+          if (ouvert.planEntrees === e.id) ouvert.planEntrees = null;
+          savePlan();
+          refreshAll();
+        }));
+        bloc.appendChild(rangee);
+      };
+    }
+    // Historique regroupé par chapitre : une ligne par chapitre, avec sa première lecture et ses relectures
+    function chapitresLus() {
+      var par = {};
+      plan.entrees.forEach(function (e) {
+        e.chapitres.forEach(function (c) {
+          var cle = e.livre + '-' + c;
+          if (!par[cle]) par[cle] = { cle: cle, livre: e.livre, c: c, lectures: [], relectures: [] };
+          par[cle].lectures.push(e.date);
+          (e.relectures || []).forEach(function (r) {
+            if (r.chapitre === c) par[cle].relectures.push(r.date);
+          });
+        });
+      });
+      return Object.keys(par).map(function (k) { return par[k]; }).sort(function (x, y) {
+        return x.livre !== y.livre ? x.livre - y.livre : x.c - y.c;
+      });
+    }
+    function supprimerChapitre(x) {
+      plan.entrees.forEach(function (e) {
+        if (e.livre !== x.livre) return;
+        e.chapitres = e.chapitres.filter(function (c) { return c !== x.c; });
+        e.relectures = (e.relectures || []).filter(function (r) { return r.chapitre !== x.c; });
+      });
+      plan.entrees = plan.entrees.filter(function (e) { return e.chapitres.length > 0; });
+      savePlan();
+      refreshAll();
+    }
+    function corpsChapitre(x) {
+      return function (bloc) {
+        var premiere = x.lectures.slice().sort()[0];
+        bloc.appendChild(make('p', 'paragraphe', 'Première lecture : le ' + longDate(premiere)));
+        var autres = x.lectures.filter(function (d) { return d !== premiere; }).sort();
+        if (autres.length) bloc.appendChild(make('p', 'paragraphe', 'Autre enregistrement : ' + autres.map(function (d) { return longDate(d); }).join(', ')));
+        if (x.relectures.length) {
+          var dates = x.relectures.slice().sort().filter(function (d, i, arr) { return arr.indexOf(d) === i; });
+          bloc.appendChild(make('p', 'paragraphe', 'Relu ' + dates.length + ' fois : ' + dates.map(function (d) { return longDate(d); }).join(', ')));
+        } else {
+          bloc.appendChild(make('p', 'paragraphe', 'Pas encore relu.'));
+        }
+        var rangee = make('div', 'rangee');
+        rangee.appendChild(boutonSupprimer(function () { supprimerChapitre(x); }));
+        bloc.appendChild(rangee);
+      };
+    }
+    // Boîtes repliables : titre seul, contenu après clic ; une seule boîte ouverte par rubrique
+    var REPLIABLES = [];
+    var repliableOuvert = {};   // rubrique -> clé de la boîte ouverte
+    // Rend une boîte repliable : son titre devient un bouton, son contenu est replié tant qu'elle n'est pas ouverte
+    function repliableBoite(box, vue, cle) {
+      var h = box.querySelector('.titre-boite');
+      if (!h) return;
+      var bouton = make('button', 'titre-boite titre-bouton', h.textContent);
+      bouton.type = 'button';
+      bouton.setAttribute('aria-expanded', 'false');
+      var cont = make('div', 'contenu-boite');
+      cont.id = cle + '-contenu';
+      bouton.setAttribute('aria-controls', cont.id);
+      var reste = Array.prototype.slice.call(box.childNodes).filter(function (n) { return n !== h; });
+      box.replaceChild(bouton, h);
+      reste.forEach(function (n) { cont.appendChild(n); });
+      box.appendChild(cont);
+      var rep = { vue: vue, cle: cle, bouton: bouton, contenu: cont, box: box };
+      var retour = make('button', 'retour', '← Fermer');
+      retour.type = 'button';
+      retour.addEventListener('click', function () { repliableOuvert[rep.vue] = null; renderRepliables(); });
+      cont.insertBefore(retour, cont.firstChild);
+      bouton.addEventListener('click', function () {
+        repliableOuvert[rep.vue] = repliableOuvert[rep.vue] === rep.cle ? null : rep.cle;
+        renderRepliables();
+      });
+      REPLIABLES.push(rep);
+    }
+    function initRepliables() {
+      // Réglages : objectifs, messages et sauvegarde se réduisent à leur titre
+      Array.prototype.forEach.call($('vue-reglages').querySelectorAll('.boite'), function (box, i) {
+        repliableBoite(box, 'reglages', 'reglages-' + i);
+      });
+      // Bilan du mois : titre seul, le contenu s'ouvre au clic
+      var bmBox = $('bm-mois') && $('bm-mois').closest('.boite');
+      if (bmBox) repliableBoite(bmBox, 'bilan', 'bilan-mois');
+      // Rétrospective de l’année : titre seul, le contenu s'ouvre au clic
+      var rtBox = $('ba-annee') && $('ba-annee').closest('.boite');
+      if (rtBox) repliableBoite(rtBox, 'bilan', 'bilan-retro');
+      // Tableau de bord : chaque boîte se réduit à son titre ; un clic affiche son contenu seul
+      Array.prototype.forEach.call($('vue-kpi').querySelectorAll('.boite'), function (box, i) {
+        var h = box.querySelector('.titre-boite');
+        if (!h) return;
+        var cle = 'kpi-' + i;
+        var bouton = make('button', 'titre-boite titre-bouton', h.textContent);
+        bouton.type = 'button';
+        bouton.setAttribute('aria-expanded', 'false');
+        var cont = make('div', 'contenu-boite');
+        cont.id = cle + '-contenu';
+        bouton.setAttribute('aria-controls', cont.id);
+        var reste = Array.prototype.slice.call(box.childNodes).filter(function (n) { return n !== h; });
+        box.replaceChild(bouton, h);
+        reste.forEach(function (n) { cont.appendChild(n); });
+        box.appendChild(cont);
+        var rep = { vue: 'kpi', cle: cle, bouton: bouton, contenu: cont, box: box };
+        var retour = make('button', 'retour', '← Fermer');
+        retour.type = 'button';
+        retour.addEventListener('click', function () { repliableOuvert[rep.vue] = null; renderRepliables(); });
+        cont.insertBefore(retour, cont.firstChild);
+        bouton.addEventListener('click', function () {
+          repliableOuvert[rep.vue] = repliableOuvert[rep.vue] === rep.cle ? null : rep.cle;
+          renderRepliables();
+        });
+        REPLIABLES.push(rep);
+      });
+      [
+        ['lecture', 'plan', 'plan-bouton', 'plan-contenu'],
+        ['lecture', 'hist', 'plan-hist-titre', 'plan-hist-contenu'],
+        ['prieres', 'prieres', 'pr-titre-liste', 'pr-contenu'],
+        ['journal', 'journal', 'jv-titre-bouton', 'jv-contenu']
+      ].forEach(function (r) {
+        var rep = { vue: r[0], cle: r[1], bouton: $(r[2]), contenu: $(r[3]) };
+        rep.box = rep.contenu.parentNode;
+        var retour = make('button', 'retour', '← Fermer');
+        retour.type = 'button';
+        retour.addEventListener('click', function () { repliableOuvert[rep.vue] = null; renderRepliables(); });
+        rep.contenu.insertBefore(retour, rep.contenu.firstChild);
+        rep.bouton.addEventListener('click', function () {
+          repliableOuvert[rep.vue] = repliableOuvert[rep.vue] === rep.cle ? null : rep.cle;
+          renderRepliables();
+        });
+        REPLIABLES.push(rep);
+      });
+      renderRepliables();
+    }
+    function renderRepliables() {
+      if (!REPLIABLES.length) return;
+      ['lecture', 'prieres', 'journal', 'kpi', 'bilan', 'reglages'].forEach(function (vue) {
+        var ouvertCle = repliableOuvert[vue] || null;
+        REPLIABLES.forEach(function (r) {
+          if (r.vue !== vue) return;
+          var on = r.cle === ouvertCle;
+          r.box.hidden = !!ouvertCle && !on;
+          r.contenu.hidden = !on;
+          r.bouton.setAttribute('aria-expanded', on ? 'true' : 'false');
+          r.box.classList.toggle('ouverte', on);
+        });
+        // Les autres boîtes de la rubrique disparaissent pendant l'ouverture (sauf « Livre / Résumé »)
+        Array.prototype.forEach.call($('vue-' + vue).querySelectorAll('.boite'), function (b) {
+          if (b.classList.contains('fixe')) return;
+          if (REPLIABLES.some(function (r) { return r.box === b; })) return;
+          b.hidden = !!ouvertCle;
+        });
+      });
+    }
+    function renderPlanListe() {
+      var box = $('plan-liste');
+      box.textContent = '';
+      var lus = chapitresLus();
+      var items = lus.map(function (x) {
+        var titre = BOOKS[x.livre][0] + ' ' + x.c;
+        var nRel = x.relectures.length;
+        var resume = 'lu ' + x.lectures.length + ' fois' + (nRel ? ' · relu ' + nRel + ' fois' : ' · pas encore relu');
+        return { id: x.cle, titre: titre, entete: titre, date: resume, corps: corpsChapitre(x) };
+      });
+      $('plan-hist-titre').textContent = 'Historique des lectures par chapitre (' + items.length + ')';
+      listeIsolee(box, 'planEntrees', items, renderPlanListe);
+      majFocus();
+      renderRepliables();
+    }
+    var dernierAuto = 0;
+    function enregistrerPlan(auto) {
+      var idx = +$('plan-livre').value;
+      var msg = $('plan-msg');
+      var chap = parseChap($('plan-chap').value, BOOKS[idx][1]);
+      if (!chap) {
+        if (!auto) {
+          // Sur téléphone, quitter le champ enregistre déjà : le clic qui suit ne doit pas paraître une erreur
+          msg.textContent = (Date.now() - dernierAuto < 4000)
+            ? 'Ces chapitres sont déjà enregistrés automatiquement.'
+            : 'Indique des chapitres entre 1 et ' + BOOKS[idx][1] + ', par exemple 1-5, 7.';
+        }
+        return;
+      }
+      var aujourdhui = todayKey();
+      // Chaque chapitre n'est enregistré qu'une fois, à sa première lecture : l'ancienne entrée est gardée
+      var origine = {};
+      plan.entrees.forEach(function (e) {
+        e.chapitres.forEach(function (c) {
+          var cle = e.livre + '-' + c;
+          if (!origine[cle] || e.date < origine[cle].date) origine[cle] = e;
+        });
+      });
+      var nouveaux = chap.filter(function (c) { return !origine[idx + '-' + c]; });
+      var deja = chap.filter(function (c) { return origine[idx + '-' + c]; });
+      var livreNom = BOOKS[idx][0];
+      var morceaux = [];
+      var ton = '';
+      // Relecture : ajoutée en bas de l'enregistrement d'origine, une fois par jour et par chapitre
+      var relus = [], dejaCeJour = [];
+      deja.forEach(function (c) {
+        var e = origine[idx + '-' + c];
+        e.relectures = e.relectures || [];
+        var dejaNote = e.relectures.some(function (r) { return r.chapitre === c && r.date === aujourdhui; });
+        if (e.date === aujourdhui || dejaNote) { dejaCeJour.push(c); return; }
+        e.relectures.push({ chapitre: c, date: aujourdhui });
+        relus.push(c);
+      });
+      if (nouveaux.length) {
+        plan.entrees.push({ id: newId(), livre: idx, chapitres: nouveaux, date: aujourdhui, relectures: [] });
+        morceaux.push('Enregistré : ' + livreNom + ' ' + resumeChap(nouveaux) + '.');
+      }
+      if (relus.length) {
+        morceaux.push(livreNom + ' ' + resumeChap(relus) + ' était déjà enregistré' + (relus.length > 1 ? 's' : '') + '. Relecture ajoutée en bas, le ' + longDate(aujourdhui) + '.');
+      }
+      if (dejaCeJour.length) {
+        morceaux.push(livreNom + ' ' + resumeChap(dejaCeJour) + ' déjà enregistré' + (dejaCeJour.length > 1 ? 's' : '') + ' aujourd’hui : rien n’a été ajouté.');
+      }
+      if (nouveaux.length || relus.length) savePlan();
+      $('plan-chap').value = '';
+      if (auto && (nouveaux.length || relus.length)) dernierAuto = Date.now();
+      var texte = morceaux.join(' ');
+      msg.textContent = texte;
+      if (nouveaux.length) message(texte, nouveaux.length && !deja.length ? 'succes' : '', 'Lecture');
+      else message(texte, 'soir', 'Déjà enregistré');
+      refreshAll();
+    }
+    $('plan-ajouter').addEventListener('click', function () { enregistrerPlan(false); });
+    // Automatique : les chapitres sont enregistrés dès que la saisie est terminée (une pause ou la sortie du champ)
+    var pausePlan = null;
+    $('plan-chap').addEventListener('input', function () {
+      clearTimeout(pausePlan);
+      pausePlan = setTimeout(function () { enregistrerPlan(true); }, 1500);
+    });
+    $('plan-chap').addEventListener('change', function () { clearTimeout(pausePlan); enregistrerPlan(true); });
+
+    // Objectifs personnels : rien ne culpabilise, une journée incomplète se reprend le lendemain
+    function planDuJour(k) {
+      return plan.entrees.reduce(function (s, e) { return e.date === k ? s + e.chapitres.length : s; }, 0);
+    }
+    function renderObjectifs() {
+      var medsJ = validMeds(currentDay).length;
+      var chapJ = planDuJour(currentDay);
+      var semaine = 0;
+      for (var i = 0; i < 7; i++) if (ensOk(addDays(todayKey(), -i))) semaine++;
+      var lignes = [
+        ['Méditations aujourd’hui', medsJ, objectifs.meds],
+        ['Chapitres aujourd’hui', chapJ, objectifs.chap],
+        ['Enseignements cette semaine', semaine, objectifs.ens]
+      ];
+      var semMeds = 0, semChap = 0;
+      for (var q = 0; q < 7; q++) {
+        var dq = addDays(todayKey(), -q);
+        semMeds += validMeds(dq).length;
+        semChap += planDuJour(dq);
+      }
+      lignes.push(['Méditations cette semaine', semMeds, objectifs.semMeds]);
+      lignes.push(['Chapitres du plan cette semaine', semChap, objectifs.semChap]);
+      var ul = $('obj-etat');
+      ul.textContent = '';
+      var somme = 0, nb = 0;
+      lignes.forEach(function (l) {
+        if (l[2] <= 0) return;
+        var atteint = l[1] >= l[2];
+        somme += Math.min(1, l[1] / l[2]);
+        nb++;
+        ul.appendChild(make('li', atteint ? 'ok' : '', l[0] + ' : ' + l[1] + ' sur ' + l[2]));
+      });
+      if (nb) ul.appendChild(make('li', '', 'Réalisation : ' + Math.round(somme / nb * 100) + ' %'));
+      else ul.appendChild(make('li', '', 'Fixe un objectif pour suivre ta progression.'));
+
     }
 
     // Historique : Méditation (une entrée par verset) et Lecture (une entrée par jour)
@@ -741,7 +2069,7 @@
     }
     function corpsEns(k) {
       return function (bloc) {
-        ENS_FIELDS.forEach(function (f) {
+        ENS_FIELDS.concat(ENS_EXTRA).forEach(function (f) {
           var v = ensRaw(k, f[0]).trim();
           if (v !== '') {
             var p = make('p', 'paragraphe', null);
@@ -755,13 +2083,15 @@
     function renderHistorique() {
       var liste = $('historique-liste');
       liste.textContent = '';
-      var days = allDays().reverse();
+      var days = allDays().reverse().filter(function (k) {
+        return histPeriode === 'tout' || k >= addDays(todayKey(), -(+histPeriode - 1));
+      });
 
       var meds = [];
       days.forEach(function (k) {
         validMeds(k).forEach(function (m) {
           var it = itemMed(m, k, false);
-          if (contient(it.recherche + ' ' + it.titre, histQuery)) meds.push(it);
+          if (contient(it.recherche + ' ' + it.titre, histQuery) && (histLivre === '' || String(m.livre) === histLivre)) meds.push(it);
         });
       });
       var lecs = days.filter(lecOk).map(function (k) {
@@ -780,15 +2110,29 @@
           titre: ensTitre(k),
           entete: ensTitre(k),
           date: etiquetteJour(k),
-          recherche: ENS_FIELDS.map(function (f) { return ensRaw(k, f[0]); }).join(' '),
+          recherche: ENS_FIELDS.concat(ENS_EXTRA).map(function (f) { return ensRaw(k, f[0]); }).join(' '),
           corps: corpsEns(k)
         };
       }).filter(function (it) { return contient(it.recherche, histQuery); });
       // Étape 1 : les trois catégories. Étape 2 : une seule catégorie, puis un élément isolé.
+      var mqs = marquants.slice().reverse().filter(function (x) {
+        var d = txt(x.date);
+        var dansPeriode = histPeriode === 'tout' || d >= addDays(todayKey(), -(+histPeriode - 1));
+        return dansPeriode && contient(txt(x.verset) + ' ' + txt(x.note), histQuery);
+      }).map(function (x) {
+        return {
+          id: x.id,
+          titre: firstLine(x.verset) || 'Verset non renseigné',
+          entete: txt(x.verset) || 'Verset non renseigné',
+          date: longDate(x.date),
+          corps: corpsMqPlus(x)
+        };
+      });
       var types = [
         { cle: 'med', nom: 'Méditation', items: meds, iso: 'histMed' },
         { cle: 'lec', nom: 'Lecture', items: lecs, iso: 'histLec' },
-        { cle: 'ens', nom: 'Enseignement écouté', items: enss, iso: 'histEns' }
+        { cle: 'ens', nom: 'Enseignement écouté', items: enss, iso: 'histEns' },
+        { cle: 'mq', nom: 'Versets marqués', items: mqs, iso: 'histMq' }
       ];
 
       if (histType === null) {
@@ -806,7 +2150,7 @@
         retour.type = 'button';
         retour.addEventListener('click', function () {
           histType = null;
-          ouvert.histMed = null; ouvert.histLec = null; ouvert.histEns = null;
+          ouvert.histMed = null; ouvert.histLec = null; ouvert.histEns = null; ouvert.histMq = null;
           renderHistorique();
         });
         var boite = make('div', 'boite');
@@ -841,14 +2185,272 @@
       while (fullOk(k)) { n++; k = addDays(k, -1); }
       return n;
     }
+    // ---------- Graphiques (SVG dessiné à la main, sans bibliothèque) ----------
+    var PALETTE = ['var(--orange)', 'var(--indigo)', 'var(--vert)', 'var(--soleil)', '#D6457A', '#7A5CC9', 'var(--doux)'];
+    var NS = 'http://www.w3.org/2000/svg';
+    function svgEl(tag, attrs, parent) {
+      var e = document.createElementNS(NS, tag);
+      Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    function pasDeDonnees(c) { c.textContent = ''; c.appendChild(make('p', 'vide', 'Pas encore de données.')); }
+    function dateCourte(k) { var d = parseKey(k); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
+    function courbe(c, series, etiquettes) {
+      c.textContent = '';
+      var n = etiquettes.length;
+      var max = 1;
+      series.forEach(function (se) { se.valeurs.forEach(function (v) { if (v > max) max = v; }); });
+      var pas = Math.max(1, Math.ceil(max / 4));
+      var ymax = pas * 4;
+      var W = 600, H = 230, pl = 34, pr = 12, pt = 12, pb = 28;
+      var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': series.map(function (se) { return se.nom; }).join(', ') }, c);
+      function X(i) { return n <= 1 ? pl + (W - pl - pr) / 2 : pl + i * (W - pl - pr) / (n - 1); }
+      function Y(v) { return H - pb - (v / ymax) * (H - pb - pt); }
+      for (var t = 0; t <= 4; t++) {
+        var yy = Y(t * pas);
+        svgEl('line', { x1: pl, x2: W - pr, y1: yy, y2: yy, 'class': 'axe' }, svg);
+        var lab = svgEl('text', { x: pl - 6, y: yy + 4, 'text-anchor': 'end' }, svg);
+        lab.textContent = String(t * pas);
+      }
+      etiquettes.forEach(function (e, i) {
+        if (n > 12 && i % 2 !== 0) return;
+        var tx = svgEl('text', { x: X(i), y: H - 8, 'text-anchor': 'middle' }, svg);
+        tx.textContent = e;
+      });
+      series.forEach(function (se) {
+        var pts = se.valeurs.map(function (v, i) { return X(i) + ',' + Y(v); }).join(' ');
+        svgEl('polyline', { points: pts, 'class': 'courbe', style: 'stroke:' + se.couleur }, svg);
+        se.valeurs.forEach(function (v, i) {
+          var cc = svgEl('circle', { cx: X(i), cy: Y(v), r: 4, 'class': 'point', style: 'fill:' + se.couleur }, svg);
+          var ti = svgEl('title', {}, cc);
+          ti.textContent = se.nom + ' · ' + etiquettes[i] + ' : ' + v;
+        });
+      });
+      var leg = make('div', 'legende');
+      series.forEach(function (se) {
+        var sp = make('span', null, se.nom);
+        sp.setAttribute('style', '--c:' + se.couleur);
+        leg.appendChild(sp);
+      });
+      c.appendChild(leg);
+    }
+    function donut(c, parts) {
+      c.textContent = '';
+      var vrais = parts.filter(function (p) { return p.valeur > 0; });
+      if (!vrais.length) { pasDeDonnees(c); return; }
+      var total = vrais.reduce(function (s, p) { return s + p.valeur; }, 0);
+      var svg = svgEl('svg', { viewBox: '0 0 160 160', role: 'img', 'aria-label': 'Répartition' }, c);
+      var r = 60, circ = 2 * Math.PI * r, acc = 0;
+      vrais.forEach(function (p) {
+        var len = p.valeur / total * circ;
+        var seg = svgEl('circle', { cx: 80, cy: 80, r: r, fill: 'none', 'stroke-width': 24,
+          'stroke-dasharray': len + ' ' + (circ - len), 'stroke-dashoffset': -acc,
+          transform: 'rotate(-90 80 80)', style: 'stroke:' + p.couleur }, svg);
+        var ti = svgEl('title', {}, seg);
+        ti.textContent = p.nom + ' : ' + p.valeur;
+        acc += len;
+      });
+      var liste = make('ul', 'donut-liste');
+      vrais.forEach(function (p) {
+        var li = make('li', null);
+        var i = make('i', null);
+        i.setAttribute('style', '--c:' + p.couleur);
+        li.appendChild(i);
+        li.appendChild(document.createTextNode(p.nom + ' · ' + p.valeur + ' (' + Math.round(p.valeur / total * 100) + ' %)'));
+        liste.appendChild(li);
+      });
+      c.appendChild(liste);
+    }
+    function barresH(c, items) {
+      c.textContent = '';
+      var vrais = items.filter(function (it) { return it.valeur > 0; });
+      if (!vrais.length) { pasDeDonnees(c); return; }
+      var max = Math.max.apply(null, vrais.map(function (it) { return it.valeur; }));
+      vrais.forEach(function (it) {
+        var ligne = make('div', 'barre-h');
+        ligne.appendChild(make('span', 'nom', it.nom));
+        var piste = make('div', 'piste');
+        var plein = make('span', 'plein');
+        plein.style.width = Math.round(it.valeur / max * 100) + '%';
+        piste.appendChild(plein);
+        ligne.appendChild(piste);
+        ligne.appendChild(make('span', 'val', String(it.valeur)));
+        c.appendChild(ligne);
+      });
+    }
+    function topN(obj, n) {
+      return Object.keys(obj).map(function (k) { return { nom: k, valeur: obj[k] }; })
+        .sort(function (a, b) { return b.valeur - a.valeur; }).slice(0, n);
+    }
+    function renderGraphiques() {
+      var debut = lundiDe(todayKey());
+      var semaines = [];
+      for (var i = 11; i >= 0; i--) semaines.push(addDays(debut, -7 * i));
+      var etSem = semaines.map(dateCourte);
+      var medsS = semaines.map(function (L) { var t = 0; for (var d = 0; d < 7; d++) t += validMeds(addDays(L, d)).length; return t; });
+      var completS = semaines.map(function (L) { var t = 0; for (var d = 0; d < 7; d++) if (fullOk(addDays(L, d))) t++; return t; });
+
+      // Chapitres lus : date de première lecture de chaque chapitre, cumulée par semaine
+      var premiere = {};
+      plan.entrees.forEach(function (e) {
+        e.chapitres.forEach(function (c) {
+          var cle = e.livre + '-' + c;
+          if (!premiere[cle] || e.date < premiere[cle]) premiere[cle] = e.date;
+        });
+      });
+      var datesCh = Object.keys(premiere).map(function (k) { return premiere[k]; });
+      var cumul = semaines.map(function (L) { var fin = addDays(L, 6); return datesCh.filter(function (d) { return d <= fin; }).length; });
+      courbe($('ch-semaines'), [
+        { nom: 'Méditations validées', couleur: 'var(--orange)', valeurs: medsS },
+        { nom: 'Jours complets', couleur: 'var(--vert)', valeurs: completS },
+        { nom: 'Chapitres lus (cumul)', couleur: 'var(--indigo)', valeurs: cumul }
+      ], etSem);
+
+      // Six derniers mois : gratitude et journal
+      var maintenant = new Date();
+      var mois = [], etMois = [];
+      for (var m = 5; m >= 0; m--) {
+        var d0 = new Date(maintenant.getFullYear(), maintenant.getMonth() - m, 1);
+        mois.push(d0.getFullYear() + '-' + pad(d0.getMonth() + 1));
+        etMois.push(d0.toLocaleDateString('fr-FR', { month: 'short' }));
+      }
+      courbe($('ch-mois'), [
+        { nom: 'Gratitude', couleur: 'var(--soleil)', valeurs: mois.map(function (mo) { return spi.gratitude.filter(function (x) { return txt(x.date).slice(0, 7) === mo; }).length; }) },
+        { nom: 'Journal', couleur: 'var(--indigo)', valeurs: mois.map(function (mo) { return spi.journal.filter(function (x) { return txt(x.date).slice(0, 7) === mo; }).length; }) }
+      ], etMois);
+
+      // Répartitions
+      var cats = {};
+      spi.journal.forEach(function (x) { var c = txt(x.categorie) || 'Sans catégorie'; cats[c] = (cats[c] || 0) + 1; });
+      donut($('ch-journal-cat'), Object.keys(cats).map(function (c, i) { return { nom: c, valeur: cats[c], couleur: PALETTE[i % PALETTE.length] }; }));
+
+      var statuts = {};
+      spi.priere.forEach(function (x) { var st = statutLib(x.statut); statuts[st] = (statuts[st] || 0) + 1; });
+      donut($('ch-prieres-statut'), Object.keys(statuts).map(function (st, i) { return { nom: st, valeur: statuts[st], couleur: PALETTE[i % PALETTE.length] }; }));
+
+      var livres = {};
+      allDays().forEach(function (k) {
+        validMeds(k).forEach(function (m2) { var l = livreNom(m2.livre) || 'Sans livre'; livres[l] = (livres[l] || 0) + 1; });
+      });
+      barresH($('ch-livres'), topN(livres, 6));
+
+      var jours = [0, 0, 0, 0, 0, 0, 0];
+      allDays().forEach(function (k) { if (medOk(k)) jours[(parseKey(k).getDay() + 6) % 7]++; });
+      barresH($('ch-jours'), ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map(function (n2, i) { return { nom: n2, valeur: jours[i] }; }));
+
+      var tags = {};
+      spi.journal.forEach(function (x) {
+        txt(x.tags).split(',').map(function (t) { return t.trim().toLowerCase(); }).filter(Boolean)
+          .forEach(function (t) { tags[t] = (tags[t] || 0) + 1; });
+      });
+      barresH($('ch-tags'), topN(tags, 8));
+    }
+
+    // Périodicité de la course, selon la durée du suivi (J = jours, M = mois, A = années depuis la première entrée)
+    // J < 30 : jour · M > 6 : mois · A > 3 : année (années passées) + mois (année en cours) · sinon : semaine
+    function periodeCourbe(premiere, aujourd) {
+      var pP = parseKey(premiere), pA = parseKey(aujourd);
+      var J = Math.round((pA - pP) / 86400000) + 1;
+      var M = (pA.getFullYear() - pP.getFullYear()) * 12 + (pA.getMonth() - pP.getMonth());
+      var A = pA.getFullYear() - pP.getFullYear();
+      if (J < 30) return 'jour';
+      if (A > 3) return 'annee';
+      if (M > 6) return 'mois';
+      return 'semaine';
+    }
+    // Course : pourcentage cumulé de jours de méditation et de lecture, dans un même repère.
+    function courseAnnee(c) {
+      c.textContent = '';
+      var tous = allDays();
+      var aujourd = todayKey();
+      var periode = document.getElementById('k-periode');
+      if (!tous.length) { periode.textContent = ''; return; }
+      var premiere = tous[0];
+      var anneeP = +premiere.slice(0, 4), anneeC = +aujourd.slice(0, 4);
+      var mode = periodeCourbe(premiere, aujourd);
+      var libs = { jour: 'Par jour', semaine: 'Par semaine', mois: 'Par mois', annee: 'Par année, puis par mois' };
+      periode.textContent = libs[mode];
+
+      function taux(debut, fin) {
+        var nb = Math.round((parseKey(fin) - parseKey(debut)) / 86400000) + 1;
+        var ds = tous.filter(function (k) { return k >= debut && k <= fin; });
+        return { med: Math.round(ds.filter(medOk).length / nb * 100), lec: Math.round(ds.filter(lecOk).length / nb * 100) };
+      }
+      // Le compte repart chaque 1er janvier, ou à la première entrée si elle est plus récente
+      function debutAn(y) { var j = y + '-01-01'; return premiere > j ? premiere : j; }
+
+      var fins = [];
+      if (mode === 'jour' || mode === 'semaine') {
+        for (var d = premiere; d <= aujourd; d = addDays(d, 1)) {
+          if (mode === 'jour' || parseKey(d).getDay() === 0 || d === aujourd) fins.push({ fin: d, etiq: dateCourte(d) });
+        }
+      } else {
+        var anneeDebut = mode === 'annee' ? anneeC : anneeP;
+        if (mode === 'annee') {
+          for (var b = anneeP; b < anneeC; b++) fins.push({ fin: b + '-12-31', etiq: String(b) });
+        }
+        for (var a = anneeDebut; a <= anneeC; a++) {
+          for (var m = 1; m <= 12; m++) {
+            if (a + '-' + pad(m) + '-01' > aujourd) break;
+            var fm = keyOf(new Date(a, m, 0));
+            if (fm > aujourd) fm = aujourd;
+            fins.push({ fin: fm, etiq: new Date(a, m - 1, 1).toLocaleDateString('fr-FR', { month: 'short' }) + ' ' + String(a).slice(2) });
+          }
+        }
+      }
+      var pts = [];
+      fins.forEach(function (x) {
+        var d0 = debutAn(+x.fin.slice(0, 4));
+        if (d0 > x.fin) return;
+        var t = taux(d0, x.fin);
+        pts.push({ etiq: x.etiq, med: t.med, lec: t.lec });
+      });
+      if (!pts.length) return;
+
+      var W = 600, H = 240, pl = 34, pr = 40, pt = 12, pb = 28;
+      var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Course : méditation et lecture, en pourcentage de jours' }, c);
+      var N = pts.length;
+      function X(i) { return N <= 1 ? pl + (W - pl - pr) / 2 : pl + i * (W - pl - pr) / (N - 1); }
+      function Y(v) { return H - pb - (v / 100) * (H - pb - pt); }
+      [0, 25, 50, 75, 100].forEach(function (t2) {
+        var yy = Y(t2);
+        svgEl('line', { x1: pl, x2: W - pr, y1: yy, y2: yy, 'class': 'axe' }, svg);
+        var lab = svgEl('text', { x: pl - 6, y: yy + 4, 'text-anchor': 'end' }, svg);
+        lab.textContent = t2 + ' %';
+      });
+      pts.forEach(function (p, i) {
+        if (N > 12 && i % 2 !== 0 && i !== N - 1) return;
+        var tx = svgEl('text', { x: X(i), y: H - 8, 'text-anchor': 'middle' }, svg);
+        tx.textContent = p.etiq;
+      });
+      var series = [
+        { nom: 'Méditation', couleur: 'var(--orange)', cle: 'med' },
+        { nom: 'Lecture', couleur: 'var(--indigo)', cle: 'lec' }
+      ];
+      series.forEach(function (se) {
+        var pl2 = pts.map(function (p, i) { return X(i) + ',' + Y(p[se.cle]); }).join(' ');
+        svgEl('polyline', { points: pl2, 'class': 'courbe', style: 'stroke:' + se.couleur }, svg);
+        pts.forEach(function (p, i) {
+          var cc = svgEl('circle', { cx: X(i), cy: Y(p[se.cle]), r: 4, 'class': 'point', style: 'fill:' + se.couleur }, svg);
+          var ti = svgEl('title', {}, cc);
+          ti.textContent = se.nom + ' · ' + p.etiq + ' : ' + p[se.cle] + ' %';
+        });
+        var fin3 = svgEl('text', { x: X(N - 1) + 8, y: Y(pts[N - 1][se.cle]) + 4, 'text-anchor': 'start' }, svg);
+        fin3.textContent = pts[N - 1][se.cle] + ' %';
+      });
+      var leg = make('div', 'legende');
+      series.forEach(function (se) {
+        var sp = make('span', null, se.nom);
+        sp.setAttribute('style', '--c:' + se.couleur);
+        leg.appendChild(sp);
+      });
+      c.appendChild(leg);
+    }
     function renderKpi() {
       var days = allDays();
-      var chap = 0, medTot = 0;
-      days.forEach(function (k) {
-        var n = parseInt(lecRaw(k, 'nbreChapitre'), 10);
-        if (!isNaN(n)) chap += n;
-        medTot += validMeds(k).length;
-      });
+      var medTot = 0;
+      days.forEach(function (k) { medTot += validMeds(k).length; });
       var medDays = days.filter(medOk).length;
       var best = bestStreak();
       var cur = currentStreak();
@@ -862,9 +2464,36 @@
       $('k-jours').textContent = days.length;
       $('k-serie').textContent = cur;
       $('k-best').textContent = best;
-      $('k-chap').textContent = chap;
+      // Chapitres lus = chapitres uniques du plan (chaque chapitre compte une fois)
+      var chapTotal = Object.keys(planFait()).length;
+      $('k-chap').textContent = chapTotal;
       $('k-medtot').textContent = medTot;
       $('k-taux').textContent = Math.round(complets / 30 * 100) + ' %';
+      // Suivi annuel : repart chaque 1er janvier. Départ = 1er janvier, ou la première entrée si elle est plus récente.
+      var aujourdhui = todayKey();
+      var debutAnnee = aujourdhui.slice(0, 4) + '-01-01';
+      var premiere = days.length ? days[0] : null;
+      var depuisAn = (premiere && premiere > debutAnnee) ? premiere : debutAnnee;
+      var jAn = days.filter(function (k) { return k >= depuisAn && k <= aujourdhui; });
+      var ecoulesAn = Math.round((parseKey(aujourdhui) - parseKey(depuisAn)) / 86400000) + 1;
+      var lecAn = jAn.filter(lecOk).length;
+      var medAn = jAn.filter(medOk).length;
+      var pctLec = ecoulesAn ? Math.round(lecAn / ecoulesAn * 100) : 0;
+      var pctMed = ecoulesAn ? Math.round(medAn / ecoulesAn * 100) : 0;
+      $('k-lecpct').textContent = 'Lecture : ' + pctLec + '%';
+      $('k-medpct').textContent = 'Méditation : ' + pctMed + '%';
+      $('k-lecbarre').style.width = Math.min(pctLec, 100) + '%';
+      $('k-medbarre').style.width = Math.min(pctMed, 100) + '%';
+      $('k-lecdetail').textContent = premiere ? 'Jours : ' + lecAn + ' sur ' + ecoulesAn : 'Pas encore d’entrée';
+      $('k-meddetail').textContent = premiere ? 'Jours : ' + medAn + ' sur ' + ecoulesAn : 'Pas encore d’entrée';
+      courseAnnee($('ch-course'));
+      renderObjectifs();
+      renderJour();
+      $('k-pr').textContent = spi.priere.length;
+      $('k-exauc').textContent = spi.priere.filter(function (x) { return x.statut === 'exauce'; }).length;
+      $('k-gr').textContent = spi.gratitude.length;
+      $('k-ens').textContent = Object.keys(journal).filter(ensOk).length;
+      renderGraphiques();
 
       var grille = $('grille');
       grille.textContent = '';
@@ -875,19 +2504,35 @@
         grille.appendChild(c);
       });
 
-      var reussites = [
-        ['Première entrée', days.length >= 1],
-        ['3 jours complets d’affilée', best >= 3],
-        ['7 jours complets d’affilée', best >= 7],
-        ['30 jours complets d’affilée', best >= 30],
-        ['10 jours de méditation', medDays >= 10],
-        ['50 méditations validées', medTot >= 50],
-        ['50 chapitres lus', chap >= 50],
-        ['100 chapitres lus', chap >= 100]
-      ];
-      var ul = $('reussites');
+    }
+
+    function renderJour() {
+      var ul = $('jour-etat');
+      if (!ul) return;   // boîte « Aujourd’hui » retirée du tableau de bord
       ul.textContent = '';
-      reussites.forEach(function (r) { ul.appendChild(make('li', r[1] ? 'ok' : '', r[0])); });
+      var nMed = validMeds(currentDay).length;
+      var chapJ = planDuJour(currentDay);
+      var lec = lecOk(currentDay) || chapJ > 0;
+      var ens = ensOk(currentDay);
+      var lignes = [
+        ['Méditation', nMed > 0 ? nMed + ' validée(s)' : 'pas encore', nMed > 0, 'meditation'],
+        ['Lecture biblique', lec ? (chapJ > 0 ? chapJ + ' chapitre(s) du plan' : 'lecture enregistrée') : 'pas encore', lec, 'lecture'],
+        ['Enseignement écouté', ens ? 'consigné' : 'pas encore', ens, 'enseignement']
+      ];
+      lignes.forEach(function (l) {
+        var li = make('li', null);
+        li.appendChild(make('span', null, l[0] + ' : ' + l[1]));
+        var b = make('button', 'bouton-texte', 'Ouvrir');
+        b.type = 'button';
+        b.addEventListener('click', function () { montrer(l[3]); });
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      var dm = allDays().reverse().filter(medOk)[0];
+      var dl = plan.entrees[plan.entrees.length - 1];
+      var phrases = [dm ? 'Dernière méditation : ' + longDate(dm) + '.' : 'Aucune méditation pour le moment.'];
+      if (dl) phrases.push('Dernière lecture biblique : ' + BOOKS[dl.livre][0] + ', chapitre(s) ' + resumeChap(dl.chapitres) + '.');
+      $('jour-dernieres').textContent = phrases.join(' ');
     }
 
     // Affichage
@@ -896,26 +2541,42 @@
       s.textContent = '';
       s.appendChild(make('span', 'date', null));
       s.firstChild.textContent = longDate(currentDay);
-      s.appendChild(document.createTextNode(
-        ' · Méditations validées : ' + validMeds(currentDay).length + ' · Lecture : ' + lecCount(currentDay) + '/3' +
-        ' · Enseignement : ' + ensCount(currentDay) + '/3'
-      ));
     }
     function refreshAll() {
       renderStatut();
       renderMedList();
       renderMqListe();
+      renderPlan();
+      renderPlanListe();
+      renderPrieres();
+      renderGratitude();
+      renderJournal();
+      renderBilan();
       renderHistorique();
       renderSauvegarde();
-      if (vueActive === 'kpi') renderKpi();
+      if (vueActive === 'kpi' || vueActive === 'reglages') renderKpi();
     }
 
     // Vues
-    var onglets = document.querySelectorAll('.onglet');
+    var onglets = document.querySelectorAll('nav.onglets > .onglet');
+    var sousBoutons = document.querySelectorAll('nav.sous > .onglet');
+    var GROUPES = { kpi: 'accueil', bilan: 'accueil', reglages: 'accueil', meditation: 'meditation', lecture: 'parole', marques: 'parole', enseignement: 'parole', prieres: 'prieres', journal: 'journal', historique: 'journal' };
+    var derniere = { accueil: 'kpi', parole: 'lecture', journal: 'journal' };   // dernière sous-rubrique ouverte
     function montrer(nom) {
+      if (derniere.hasOwnProperty(nom)) nom = derniere[nom];
+      var groupe = GROUPES[nom];
+      if (derniere.hasOwnProperty(groupe)) derniere[groupe] = nom;
       vueActive = nom;
       VUES.forEach(function (v) { $('vue-' + v).hidden = (v !== nom); });
+      $('zone-accueil').hidden = groupe !== 'accueil';
+      $('zone-parole').hidden = groupe !== 'parole';
+      $('zone-journal').hidden = groupe !== 'journal';
       onglets.forEach(function (o) {
+        var actif = o.dataset.cible === groupe;
+        o.setAttribute('aria-selected', actif ? 'true' : 'false');
+        o.tabIndex = actif ? 0 : -1;
+      });
+      sousBoutons.forEach(function (o) {
         var actif = o.dataset.cible === nom;
         o.setAttribute('aria-selected', actif ? 'true' : 'false');
         o.tabIndex = actif ? 0 : -1;
@@ -924,6 +2585,9 @@
       try { localStorage.setItem(TAB_KEY, nom); } catch (e) {}
     }
     onglets.forEach(function (o) {
+      o.addEventListener('click', function () { montrer(o.dataset.cible); });
+    });
+    sousBoutons.forEach(function (o) {
       o.addEventListener('click', function () { montrer(o.dataset.cible); });
     });
     document.querySelector('nav.onglets').addEventListener('keydown', function (e) {
@@ -937,14 +2601,133 @@
 
     // Passage à minuit : la journée précédente se verrouille
     function surveillerJour() {
+      verifierSoir();
       if (todayKey() !== currentDay) {
+        var hier = currentDay;
         currentDay = todayKey();
+        snapJour = snapOf(currentDay);
+        try { localStorage.setItem(JOUR_VU_KEY, currentDay); } catch (e) {}
         editId = null;
         fillMedForm();
         fillLecForm();
         fillEnsForm();
         refreshAll();
       }
+    }
+
+    // Messages : encouragement à chaque mission, puis bilan de la journée
+    var JOUR_VU_KEY = 'transformation-jour-vu';
+    var msgTimer = null;
+    var snapJour = null;
+    var MSG_COMPLET = [
+      'Journée complète. Tu as tenu ce que tu t’étais fixé.',
+      'Beau travail. Cette journée est pleinement à toi.',
+      'Tu l’as fait. Garde cet élan pour demain.',
+      'Journée accomplie. Chaque jour comme celui-ci construit quelque chose.'
+    ];
+    var MSG_PARTIEL = [
+      'Continue, la journée prend forme.',
+      'Tu avances. Encore un pas.',
+      'Bien joué, la régularité commence par des jours comme celui-ci.'
+    ];
+    var MSG_MISSION = {
+      med: 'Méditation du jour validée. Belle façon de commencer.',
+      lec: 'Lecture enregistrée. La Parole nourrit la journée.',
+      ens: 'Enseignement consigné. Ce que tu retiens te suit.'
+    };
+    var MSG_HIER_RIEN = 'Hier n’a pas été noté. Aujourd’hui est une nouvelle page : un verset suffit pour commencer.';
+    var MSG_HIER_PARTIEL = 'Hier a été commencé, et c’est déjà une victoire. Reprends là où tu t’es arrêté.';
+
+    function choisir(liste) {
+      return liste[Math.floor(Date.now() / 60000) % liste.length];
+    }
+    function snapOf(k) {
+      return { k: k, med: medOk(k), lec: lecOk(k), ens: ensOk(k), full: fullOk(k) };
+    }
+    function message(texte, ton, petit) {
+      var m = $('message');
+      m.textContent = '';
+      if (petit) m.appendChild(make('span', 'petit', petit));
+      m.appendChild(document.createTextNode(texte));
+      m.className = 'message' + (ton ? ' ' + ton : '');
+      m.hidden = false;
+      clearTimeout(msgTimer);
+      msgTimer = setTimeout(function () { m.hidden = true; }, 7000);
+      notifierSysteme(texte);
+    }
+    function notifierSysteme(texte) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (document.visibilityState === 'visible') return;
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.ready.then(function (reg) {
+        reg.showNotification('TRANSFORMATION', { body: texte, icon: 'icon-192.png', tag: 'transformation' });
+      }).catch(function () {});
+    }
+    function manquants(sn) {
+      var l = [];
+      if (!sn.med) l.push('la méditation');
+      if (!sn.lec) l.push('la lecture');
+      if (!sn.ens) l.push('l’enseignement');
+      return l;
+    }
+    // Appelé à chaque sauvegarde : ne parle que lorsqu'une mission vient d'être accomplie
+    function annoncerProgres() {
+      var now = snapOf(currentDay);
+      if (!snapJour || snapJour.k !== currentDay) { snapJour = now; return; }
+      var prev = snapJour;
+      snapJour = now;
+      if (now.full && !prev.full) { message(choisir(MSG_COMPLET), 'succes', 'Journée complète'); return; }
+      if (now.full) return;
+      var fait = null;
+      if (now.med && !prev.med) fait = 'med';
+      else if (now.lec && !prev.lec) fait = 'lec';
+      else if (now.ens && !prev.ens) fait = 'ens';
+      if (!fait) return;
+      var reste = manquants(now);
+      var suite = reste.length ? ' Il reste ' + reste.join(', ') + '.' : '';
+      message(MSG_MISSION[fait] + suite, '', 'Mission accomplie');
+    }
+    // Bilan d'un jour passé, une fois, sans reproche
+    function bilanJour(k) {
+      if (!k) return;
+      var sn = snapOf(k);
+      if (sn.full) return;
+      if (sn.med || sn.lec || sn.ens) message(MSG_HIER_PARTIEL, 'soir', 'Hier');
+      else message(MSG_HIER_RIEN, 'soir', 'Hier');
+    }
+    var SOIR_KEY = 'transformation-soir-vu';
+    function texteSoir(sn) {
+      if (sn.full) return { t: choisir(MSG_COMPLET), ton: 'succes' };
+      if (sn.med || sn.lec || sn.ens) return { t: choisir(MSG_PARTIEL), ton: '' };
+      return { t: 'Rien n’est noté ce soir. Ce n’est pas grave : demain est une nouvelle page.', ton: 'soir' };
+    }
+    // Message du soir : affiché à partir de 22 h 00, une seule fois par jour
+    function verifierSoir(maintenantTest) {
+      var maintenant = maintenantTest || new Date();
+      if (maintenant.getHours() < 22) return;
+      var aujourdhui = todayKey();
+      var vu = null;
+      try { vu = localStorage.getItem(SOIR_KEY); } catch (e) {}
+      if (vu === aujourdhui) return;
+      try { localStorage.setItem(SOIR_KEY, aujourdhui); } catch (e) {}
+      var r = texteSoir(snapOf(aujourdhui));
+      message(r.t, r.ton, 'Bilan du soir · 22 h');
+    }
+    function verifierJourVu() {
+      var vu = null;
+      try { vu = localStorage.getItem(JOUR_VU_KEY); } catch (e) {}
+      try { localStorage.setItem(JOUR_VU_KEY, todayKey()); } catch (e) {}
+    }
+    function prevoirNotifications() {
+      var zone = $('notif-zone');
+      if (!('Notification' in window) || Notification.permission !== 'default') return;
+      zone.hidden = false;
+      $('notif-bouton').addEventListener('click', function () {
+        Notification.requestPermission().then(function () {
+          zone.hidden = true;
+          message(Notification.permission === 'granted' ? 'Messages activés. Ils arriveront quand l’application est en arrière-plan.' : 'Messages non activés sur cet appareil.', '', 'Notifications');
+        });
+      });
     }
 
     // Sauvegarde : export, import (fusion, rien n'est supprimé)
@@ -967,10 +2750,15 @@
     function contenuSauvegarde() {
       return JSON.stringify({
         application: 'TRANSFORMATION',
-        version: 4,
+        version: 9,
         exporte_le: new Date().toISOString(),
         journal: journal,
-        marquants: marquants
+        marquants: marquants,
+        plan: plan,
+        objectifs: objectifs,
+        regles: regles,
+        spirituel: spi,
+        bilans: bilans
       }, null, 2);
     }
     function exporter() {
@@ -987,6 +2775,7 @@
     }
     function fusionner(data) {
       var ajouts = 0;
+      var doublons = 0;
       if (data.journal && typeof data.journal === 'object') {
         Object.keys(data.journal).forEach(function (k) {
           var src = data.journal[k];
@@ -997,6 +2786,8 @@
             if (!dst.meditations.some(function (x) { return x.id === m.id; })) {
               dst.meditations.push(m);
               ajouts++;
+            } else {
+              doublons++;
             }
           });
           if (src.enseignement && typeof src.enseignement === 'object') {
@@ -1019,14 +2810,62 @@
       }
       if (Array.isArray(data.marquants)) {
         data.marquants.forEach(function (q) {
-          if (q && q.id && !marquants.some(function (x) { return x.id === q.id; })) {
+          if (!q || !q.id) return;
+          if (!marquants.some(function (x) { return x.id === q.id; })) {
             marquants.push(q);
             ajouts++;
+          } else {
+            doublons++;
           }
         });
         saveMq();
       }
-      return ajouts;
+      if (data.plan && Array.isArray(data.plan.entrees)) {
+        data.plan.entrees.forEach(function (e) {
+          if (!e || !e.id || typeof e.livre !== 'number' || !BOOKS[e.livre] || !Array.isArray(e.chapitres)) return;
+          if (!plan.entrees.some(function (x) { return x.id === e.id; })) {
+            plan.entrees.push(e);
+            ajouts++;
+          } else {
+            doublons++;
+          }
+        });
+        savePlan();
+      }
+      if (data.spirituel && typeof data.spirituel === 'object') {
+        ['priere', 'gratitude', 'journal'].forEach(function (c) {
+          (Array.isArray(data.spirituel[c]) ? data.spirituel[c] : []).forEach(function (x) {
+            if (!x || !x.id) return;
+            if (spi[c].some(function (y) { return y.id === x.id; })) { doublons++; return; }
+            spi[c].push(x);
+            ajouts++;
+          });
+        });
+        saveSpi();
+      }
+      if (data.bilans && typeof data.bilans === 'object') {
+        ['hebdo', 'mensuel', 'annuel'].forEach(function (c) {
+          var src = data.bilans[c];
+          if (!src || typeof src !== 'object') return;
+          Object.keys(src).forEach(function (k) {
+            if (bilans[c][k] !== undefined) { doublons++; return; }
+            bilans[c][k] = src[k];
+            ajouts++;
+          });
+        });
+        saveBilans();
+      }
+      // Les objectifs et règles ne sont repris que si cet appareil n'en a pas encore
+      if (data.objectifs && typeof data.objectifs === 'object' && !localStorage.getItem(OBJ_KEY)) {
+        objectifs = { meds: +data.objectifs.meds || 0, chap: +data.objectifs.chap || 0, ens: +data.objectifs.ens || 0, semMeds: +data.objectifs.semMeds || 0, semChap: +data.objectifs.semChap || 0 };
+        saveObjectifs();
+      }
+      if (data.regles && typeof data.regles === 'object' && !localStorage.getItem(REGLES_KEY)) {
+        regles = { med: data.regles.med !== false, lec: data.regles.lec !== false };
+        if (!regles.med && !regles.lec) regles = { med: true, lec: true };
+        saveRegles();
+      }
+      return { ajouts: ajouts, doublons: doublons };
     }
     $('exporter').addEventListener('click', exporter);
     $('importer-bouton').addEventListener('click', function () { $('importer-fichier').click(); });
@@ -1039,11 +2878,16 @@
         try {
           var data = JSON.parse(lecteur.result);
           if (!data || data.application !== 'TRANSFORMATION') throw new Error('format');
-          var n = fusionner(data);
+          if (data.journal !== undefined && (typeof data.journal !== 'object' || Array.isArray(data.journal))) throw new Error('format');
+          if (data.marquants !== undefined && !Array.isArray(data.marquants)) throw new Error('format');
+          if (data.spirituel !== undefined && (typeof data.spirituel !== 'object' || Array.isArray(data.spirituel))) throw new Error('format');
+          if (data.bilans !== undefined && (typeof data.bilans !== 'object' || Array.isArray(data.bilans))) throw new Error('format');
+          var r = fusionner(data);
           save();
-          msg.textContent = n > 0
-            ? 'Sauvegarde importée : ' + n + ' élément(s) ajouté(s). Rien n’a été supprimé.'
-            : 'Sauvegarde importée : aucune donnée nouvelle.';
+          msg.textContent = (r.ajouts > 0
+            ? 'Sauvegarde importée : ' + r.ajouts + ' élément(s) ajouté(s)'
+            : 'Sauvegarde importée : aucune donnée nouvelle')
+            + ', ' + r.doublons + ' doublon(s) ignoré(s). Rien n’a été supprimé.';
           refreshAll();
         } catch (err) {
           msg.textContent = 'Ce fichier n’est pas une sauvegarde TRANSFORMATION valide.';
@@ -1151,12 +2995,132 @@
       }).catch(function () {});
     }
 
+    [['obj-meds', 'meds'], ['obj-chap', 'chap'], ['obj-ens', 'ens'], ['obj-sem-meds', 'semMeds'], ['obj-sem-chap', 'semChap']].forEach(function (p) {
+      $(p[0]).addEventListener('change', function (e) {
+        objectifs[p[1]] = Math.max(0, parseInt(e.target.value, 10) || 0);
+        saveObjectifs();
+        renderKpi();
+      });
+    });
+    $('hist-periode').addEventListener('change', function (e) { histPeriode = e.target.value; renderHistorique(); });
+    $('hist-livre').addEventListener('change', function (e) { histLivre = e.target.value; renderHistorique(); });
+
+    $('pr-ajouter').addEventListener('click', function () {
+      var titre = $('pr-titre').value.trim();
+      if (!titre) { $('pr-msg').textContent = 'Écris le sujet de prière.'; return; }
+      var jour = todayKey();
+      spi.priere.push({
+        id: newId(), titre: titre, personne: $('pr-personne').value.trim(), categorie: $('pr-categorie').value,
+        description: $('pr-description').value, notes: $('pr-notes').value, statut: 'en_cours',
+        cree: jour, maj: jour, historique: [{ statut: 'en_cours', date: jour }], temoignage: null
+      });
+      saveSpi();
+      ['pr-titre', 'pr-personne', 'pr-description', 'pr-notes'].forEach(function (id) { $(id).value = ''; });
+      $('pr-msg').textContent = 'Prière ajoutée.';
+      refreshAll();
+    });
+    $('pr-recherche').addEventListener('input', function (e) { prQuery = norm(e.target.value.trim()); renderPrieres(); });
+    $('pr-filtre').addEventListener('change', function (e) { prFiltre = e.target.value; renderPrieres(); });
+    $('gr-ajouter').addEventListener('click', function () {
+      var sujet = $('gr-sujet').value.trim();
+      if (!sujet) { $('gr-msg').textContent = 'Écris le sujet de reconnaissance.'; return; }
+      spi.gratitude.push({ id: newId(), sujet: sujet, date: $('gr-date').value || todayKey(), categorie: $('gr-categorie').value.trim(), description: $('gr-description').value });
+      saveSpi();
+      ['gr-sujet', 'gr-categorie', 'gr-description'].forEach(function (id) { $(id).value = ''; });
+      $('gr-msg').textContent = 'Ajouté.';
+      refreshAll();
+    });
+    $('jv-ajouter').addEventListener('click', function () {
+      var titre = $('jv-titre').value.trim();
+      var texte = $('jv-texte').value;
+      if (!titre && !texte.trim()) { $('jv-msg').textContent = 'Écris un titre ou un texte.'; return; }
+      spi.journal.push({ id: newId(), titre: titre, date: $('jv-date').value || todayKey(), categorie: $('jv-categorie').value, tags: $('jv-tags').value.trim(), texte: texte });
+      saveSpi();
+      ['jv-titre', 'jv-tags', 'jv-texte'].forEach(function (id) { $(id).value = ''; });
+      $('jv-msg').textContent = 'Ajouté.';
+      refreshAll();
+    });
+    $('bs-jour').addEventListener('change', fillBilanSemaine);
+    BS_Q.forEach(function (q) {
+      $('bs-' + q[0]).addEventListener('input', function (e) {
+        var mon = lundiDe($('bs-jour').value || todayKey());
+        if (!bilans.hebdo[mon]) bilans.hebdo[mon] = {};
+        bilans.hebdo[mon][q[0]] = e.target.value;
+        saveBilans();
+      });
+    });
+    $('bm-mois').addEventListener('change', function () { fillBilanPeriodes(); refreshAll(); });
+    $('bm-libre').addEventListener('input', function (e) {
+      bilans.mensuel[$('bm-mois').value] = { libre: e.target.value };
+      saveBilans();
+    });
+    $('ba-annee').addEventListener('change', function () { fillBilanPeriodes(); refreshAll(); });
+    $('ba-libre').addEventListener('input', function (e) {
+      bilans.annuel[$('ba-annee').value] = { libre: e.target.value };
+      saveBilans();
+    });
+    $('jr-recherche').addEventListener('input', function (e) { jrQuery = norm(e.target.value.trim()); renderGratitude(); renderJournal(); });
+    [['regle-med', 'med'], ['regle-lec', 'lec']].forEach(function (p) {
+      $(p[0]).addEventListener('change', function (e) {
+        var autre = p[1] === 'med' ? 'lec' : 'med';
+        if (!e.target.checked && !regles[autre]) { e.target.checked = true; return; }
+        regles[p[1]] = e.target.checked;
+        saveRegles();
+        refreshAll();
+      });
+    });
+
+    loadPlanOptions();
+    loadPlan();
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      var rechargement = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (rechargement) return;
+        rechargement = true;
+        location.reload();
+      });
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        reg.addEventListener('updatefound', function () {
+          var nouveau = reg.installing;
+          nouveau.addEventListener('statechange', function () {
+            if (nouveau.state === 'installed' && navigator.serviceWorker.controller) $('maj').hidden = false;
+          });
+        });
+      }).catch(function () {});
+      $('maj-bouton').addEventListener('click', function () {
+        navigator.serviceWorker.getRegistration().then(function (reg) {
+          if (reg && reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
+        });
+      });
+    }
+    loadObjectifs();
+    loadRegles();
+    loadSpi();
+    loadBilans();
+    $('bs-jour').value = todayKey();
+    $('bm-mois').value = todayKey().slice(0, 7);
+    $('ba-annee').value = todayKey().slice(0, 4);
+    fillBilanPeriodes();
+    remplirLivres($('med-livre'), 'Aucun');
+    remplirLivres($('hist-livre'), 'Tous les livres');
+    fillSelect($('pr-categorie'), PR_CATS);
+    fillSelect($('jv-categorie'), JV_CATS);
+    var filtres = [['tous', 'Tous les statuts']].concat(PR_STATUTS);
+    filtres.forEach(function (f) { var o = make('option', null, f[1]); o.value = f[0]; $('pr-filtre').appendChild(o); });
+    $('jv-date').value = todayKey();
+    $('gr-date').value = todayKey();
+    try { localStorage.setItem('transformation-version', '7'); } catch (e) {}
     load();
     loadMq();
     restaurerAuto();
+    snapJour = snapOf(currentDay);
+    verifierJourVu();
+    verifierSoir();
+    prevoirNotifications();
     fillMedForm();
     fillLecForm();
     fillEnsForm();
+    initRepliables();
     var stocke = null;
     try { stocke = localStorage.getItem(TAB_KEY); } catch (e) {}
     montrer(VUES.indexOf(stocke) !== -1 ? stocke : 'meditation');
